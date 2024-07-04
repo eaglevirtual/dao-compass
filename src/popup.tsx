@@ -1,82 +1,80 @@
-import { ChevronDown, ChevronUp, Moon, Sun } from "lucide-react"
-import { useState } from "react"
-import { ThemeProvider, useTheme } from "~context/ThemeContext"
-import { SettingsDropdown } from "~components/SettingsDropdown"
-import { ProfileDropdown } from "~components/ProfileDropdown"
-import { Badge } from "~components/primitives/Badge"
+import { QueryClient } from "@tanstack/react-query"
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+  type RouteComponent
+} from "@tanstack/react-router"
+
+import { ThemeProvider } from "~context/ThemeContext"
+import { queryClient } from "~lib/queryClient"
+import AboutPage from "~pages/About"
+import HomePage from "~pages/Home"
+import NotFound from "~pages/NotFound"
 
 import "~style.css"
 
-const Header = () => {
-  const { isDarkMode, toggleDarkMode } = useTheme()
+interface RootContext {
+  queryClient: QueryClient
+}
 
+const Root: RouteComponent = () => {
   return (
-    <header className="flex items-center justify-between">
-      <div className="flex">
-        <h1 className="text-black dark:text-white text-lg font-bold uppercase">
-          Nouns DAO&nbsp;{">"}&nbsp;
-        </h1>
-        <h1 className="text-black dark:text-white text-lg font-bold uppercase">
-          #100
-        </h1>
-      </div>
-
-      <div className="flex items-center">
-        <button className="ml-auto p-2" onClick={toggleDarkMode}>
-          {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
-        </button>
-        <button className="ml-auto p-2">
-          <SettingsDropdown />
-        </button>
-        <ProfileDropdown />
-      </div>
-    </header>
+    <div className="font-montserrat w-[28rem] h-[60rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
+      <ScrollRestoration />
+      <Outlet />
+    </div>
   )
 }
 
-const mockData = `
-  Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
-`
+const rootRoute = createRootRouteWithContext<RootContext>()({
+  // notFoundComponent: () => {
+  //   return <div>404</div>
+  // },
+  component: Root
+})
 
-const CollapsibleDescription = () => {
-  const [showAll, setShowAll] = useState(false)
-  const toggleShowAll = () => setShowAll(!showAll)
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/popup.html",
+  component: HomePage
+})
 
-  const displayedData = showAll ? mockData : `${mockData.slice(0, 300)}...`
+const aboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/about",
+  component: AboutPage
+})
 
-  return (
-    <div className="flex flex-col items-center">
-      <div className="w-full max-w-4xl pt-4 bg-white dark:bg-black">
-        {displayedData}
-        <div className="flex justify-center mt-2">
-          <button
-            onClick={toggleShowAll}
-            className="text-blue dark:text-white py-2 px-6 transition">
-            <div className="flex">
-              <span className="text-gray-500">{showAll ? 'Show Less' : 'Show All'}</span>
-              {showAll ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-            </div>
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+const notFoundRoute = createRoute({
+  path: "*",
+  component: NotFound,
+  getParentRoute: () => rootRoute
+})
+
+const routeTree = rootRoute.addChildren([indexRoute, aboutRoute, notFoundRoute])
+
+export const router = createRouter({
+  routeTree,
+  defaultPreload: "intent",
+  defaultPreloadDelay: 200,
+  context: { queryClient }
+})
+
+// Register the router instance for type safety
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router
+  }
 }
 
 const IndexPopup = () => {
   return (
     <ThemeProvider>
-      <div className="font-montserrat w-[27rem] h-[60rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
-        <Header />
-        <hr className="border-gray-300 my-4" />
-        <div className="flex flex-col mt-4">
-          <h3 className="text-black dark:text-white text-xl font-semibold">
-            Make Nouns visible from space
-          </h3>
-          <Badge className="my-2">In Progress</Badge>
-        </div>
-        <CollapsibleDescription />
-      </div>
+      <RouterProvider router={router} />
     </ThemeProvider>
   )
 }
