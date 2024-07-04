@@ -1,8 +1,21 @@
 import { Link } from "@tanstack/react-router"
-import { ChevronDown, ChevronUp, Moon, Sun } from "lucide-react"
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Moon,
+  Sun,
+  TriangleAlert
+} from "lucide-react"
 import React, { useState } from "react"
 
 import { Badge } from "~components/primitives/Badge"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger
+} from "~components/primitives/TabsList"
 import { ProfileDropdown } from "~components/ProfileDropdown"
 import { SettingsDropdown } from "~components/SettingsDropdown"
 import { useTheme } from "~context/ThemeContext"
@@ -63,6 +76,132 @@ const CollapsibleDescription = () => {
   )
 }
 
+const OverviewTabContent = () => {
+  return (
+    <ul className="list-disc pl-4 pt-2">
+      <li className="mb-2">
+        Lorem Ipsum is simply dummy text of the printing and typesetting
+        industry.
+      </li>
+      <li className="mb-2">
+        Lorem Ipsum is simply dummy text of the printing and typesetting
+        industry.
+      </li>
+      <li className="mb-2">
+        Lorem Ipsum is simply dummy text of the printing and typesetting
+        industry.
+      </li>
+      <li className="mb-2">
+        Lorem Ipsum is simply dummy text of the printing and typesetting
+        industry.
+      </li>
+    </ul>
+  )
+}
+
+const CircleNumber = ({ number }) => {
+  return (
+    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-black border-2 border-[#8B5E34] text-white text-sm">
+      {number}
+    </div>
+  )
+}
+
+const OverallRisk = () => {
+  return (
+    <div className="mb-3">
+      <div className="flex items-center space-x-4 rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
+        <div className="flex justify-between w-full">
+          <div className="flex items-center">
+            <p className="text-sm leading-none font-semibold">Overall Risk</p>
+            <ArrowRight size={18} />
+          </div>
+          <div className="">
+            <CircleNumber number={6} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const AddressScreening = () => {
+  return (
+    <div className="mb-3">
+      <div className="flex flex-col items-center rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
+        <div className="flex justify-between w-full mb-2">
+          <div className="flex items-center">
+            <p className="text-sm leading-none font-semibold">
+              Address Screening
+            </p>
+            <ArrowRight size={18} />
+          </div>
+        </div>
+
+        <div className="flex flex-col w-full mb-2">
+          <div className="w-full flex">
+            <p className="text-sm font-medium align-left mr-2">Scam Alert</p>
+            <TriangleAlert size={18} color="red" />
+          </div>
+          <div className="w-full flex">
+            <p className="text-sm font-medium align-left mr-2">
+              Proposer Address 0x......12
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col w-full mb-2">
+          <div className="w-full flex">
+            <p className="text-sm font-medium align-left mr-2">
+              Sanction Check
+            </p>
+            <TriangleAlert size={18} color="red" />
+          </div>
+          <div className="w-full flex">
+            <p className="text-sm font-medium align-left mr-2">
+              Address 0x......12 from proposal actions
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const AnomalousParameters = () => {
+  return (
+    <div className="mb-3">
+      <div className="flex flex-col items-center rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
+        <div className="flex justify-between w-full mb-2">
+          <div className="flex items-center">
+            <p className="text-sm leading-none font-semibold">
+              Anomalous Parameters
+            </p>
+            <ArrowRight size={18} />
+          </div>
+        </div>
+
+        <div className="flex flex-col w-full mb-2">
+          <p className="text-sm font-medium align-left mr-2">
+            Function: transfer(to, amount)
+          </p>
+          <p className="text-sm font-medium align-left mr-2">Value: 10,000</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const AnalysisTabContent = () => {
+  return (
+    <>
+      <OverallRisk />
+      <AddressScreening />
+      <AnomalousParameters />
+    </>
+  )
+}
+
 const HomePage = () => {
   return (
     <div className="font-montserrat w-[27rem] h-[60rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
@@ -75,6 +214,23 @@ const HomePage = () => {
         <Badge className="my-2">In Progress</Badge>
       </div>
       <CollapsibleDescription />
+
+      <hr className="border-gray-300 my-4" />
+
+      <Tabs defaultValue="overview" className="w-[400px]">
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="analysis">Analysis</TabsTrigger>
+          <TabsTrigger value="actions">Actions</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview">
+          <OverviewTabContent />
+        </TabsContent>
+        <TabsContent value="analysis">
+          <AnalysisTabContent />
+        </TabsContent>
+        <TabsContent value="actions">Actions content here</TabsContent>
+      </Tabs>
       <Link to="/about" className="text-sm text-blue-600 hover:underline">
         Check out who's building this
       </Link>
