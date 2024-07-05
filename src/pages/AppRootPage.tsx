@@ -1,8 +1,6 @@
-import {
-  Moon,
-  Sun,
-} from "lucide-react"
+import { Clock, Moon, Star, Sun } from "lucide-react"
 import React from "react"
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -58,34 +56,80 @@ const mockData = `
   Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
 `
 
-const CircleNumber = ({ number }) => {
+type BadgeProps = {
+  text: string
+  icon?: React.ReactNode
+  bgColor: string
+  textColor: string
+  children?: React.ReactNode
+}
+
+const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
   return (
-    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-black border-2 border-[#8B5E34] text-white text-sm">
-      {number}
+    <div
+      className={`${textColor} text-sm font-semibold ${bgColor} rounded-full px-2 py-1 mb-2 w-min whitespace-nowrap`}>
+      <div className="flex items-center">
+        {icon && icon}
+        {icon && <span className="ml-2">{text}</span>}
+        {!icon && <span>{text}</span>}
+        {children}
+      </div>
     </div>
   )
 }
 
 const Proposal = () => {
+  const { isDarkMode } = useTheme()
+  const isFavorite = false
   return (
     <div className="mb-3 cursor-pointer">
       <div className="flex items-center space-x-4 rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
         <div className="flex justify-between w-full">
           <div className="flex flex-col">
-            <h3 className="text-white text-base font-semibold bg-purple-500 rounded-full px-2 py-1 mb-2 w-min">
-              #100
-            </h3>
-            <h3 className="text-base leading-none font-semibold mb-4 line-clamp-2">
+            <div className="flex justify-between">
+              <CardTag
+                text="#100"
+                bgColor="bg-purple-500"
+                textColor="text-white"
+              />
+              <div className="flex gap-2">
+                <CardTag
+                  text="Ending Soon"
+                  icon={<Clock size={16} />}
+                  bgColor="bg-redWarning/20"
+                  textColor="text-redWarning"
+                />
+                <Star
+                  size={20}
+                  fill={
+                    isFavorite
+                      ? isDarkMode
+                        ? "#FFD600"
+                        : "#e6c100"
+                      : "transparent"
+                  }
+                  color={
+                    isFavorite
+                      ? isDarkMode
+                        ? "#FFD600"
+                        : "#e6c100"
+                      : isDarkMode
+                        ? "white"
+                        : "black"
+                  }
+                  className="mt-1"
+                />
+              </div>
+            </div>
+
+            <h3 className="text-base leading-none font-semibold mb-4 line-clamp-2 leading-relaxed">
               {mockData}
             </h3>
-            <p className="text-sm leading-none font-medium line-clamp-3">
+            <p className="text-sm leading-none font-medium line-clamp-3 leading-relaxed">
               description of proposal. description of proposal description of
               proposal description of proposal description of proposal
               description of proposal...
             </p>
-          </div>
-          <div className="">
-            <CircleNumber number={6} />
           </div>
         </div>
       </div>
@@ -104,6 +148,9 @@ const AppRootPage = () => {
         </h3>
       </div>
 
+      <h4 className="text-black dark:text-white text-lg font-semibold mb-2">
+        Favorites
+      </h4>
       <Proposal />
     </div>
   )
