@@ -12,6 +12,8 @@ import {
 import { ThemeProvider } from "~context/ThemeContext"
 import { queryClient } from "~lib/queryClient"
 import AboutPage from "~pages/About"
+import AppRootPage from "~pages/AppRootPage"
+import DAOPage from "~pages/DAOPage"
 import HomePage from "~pages/Home"
 import NotFound from "~pages/NotFound"
 
@@ -23,7 +25,7 @@ interface RootContext {
 
 const Root: RouteComponent = () => {
   return (
-    <div className="font-montserrat w-[28rem] h-[60rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
+    <div className="font-montserrat w-[28rem] h-[37rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
       <ScrollRestoration />
       <Outlet />
     </div>
@@ -43,6 +45,55 @@ const indexRoute = createRoute({
   component: HomePage
 })
 
+// App => /app/*
+const appRootRoute = createRoute({
+  path: "app",
+  getParentRoute: () => rootRoute,
+  component: AppRootPage
+})
+
+const appRoutes = [
+  // createRoute({
+  //   path: "playlists",
+  //   component: PlaylistsPage,
+  //   getParentRoute: () => appRootRoute,
+  //   // loader: ({ context }) =>
+  //   //   context.queryClient.prefetchQuery(playlistsQueryOptions),
+  // }),
+  createRoute({
+    path: "$id",
+    component: DAOPage,
+    getParentRoute: () => appRootRoute
+    // loader: ({ context, params }) =>
+    //   Promise.all([
+    //     context.queryClient.prefetchQuery(entriesQueryOptions(+params.id)),
+    //     context.queryClient.prefetchQuery(playlistQueryOptions(+params.id)),
+    //   ]),
+  })
+  // createRoute({
+  //   path: "musics",
+  //   component: MusicsPage,
+  //   getParentRoute: () => appRootRoute,
+  //   loader: ({ context }) =>
+  //     context.queryClient.prefetchInfiniteQuery(musicsQueryOptions),
+  // }),
+  // createRoute({
+  //   path: "settings",
+  //   component: SettingsPage,
+  //   getParentRoute: () => appRootRoute,
+  // }),
+  // createRoute({
+  //   path: "/*",
+  //   component: NotFound,
+  //   getParentRoute: () => appRootRoute,
+  // }),
+  // createRoute({
+  //   path: "/",
+  //   component: NotFound,
+  //   getParentRoute: () => appRootRoute,
+  // }),
+]
+
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/about",
@@ -55,7 +106,12 @@ const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, aboutRoute, notFoundRoute])
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  appRootRoute.addChildren(appRoutes),
+  aboutRoute,
+  notFoundRoute
+])
 
 export const router = createRouter({
   routeTree,
