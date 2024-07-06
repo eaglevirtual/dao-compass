@@ -13,11 +13,14 @@ import { ThemeProvider } from "~context/ThemeContext"
 import { queryClient } from "~lib/queryClient"
 import AboutPage from "~pages/About"
 import AppRootPage from "~pages/AppRootPage"
-import DAOPage from "~pages/DAOPage"
+import DAOProposalsPage from "~pages/DAOProposalsPage"
 import HomePage from "~pages/Home"
 import NotFound from "~pages/NotFound"
+import SingleDAOPage from "~pages/SingleDAOPage"
 
 import "~style.css"
+
+import DAOsPage from "~pages/DAOsPage"
 
 interface RootContext {
   queryClient: QueryClient
@@ -26,6 +29,15 @@ interface RootContext {
 const Root: RouteComponent = () => {
   return (
     <div className="font-montserrat w-[28rem] h-[37rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
+      <ScrollRestoration />
+      <Outlet />
+    </div>
+  )
+}
+
+const AppRoot: RouteComponent = () => {
+  return (
+    <div>
       <ScrollRestoration />
       <Outlet />
     </div>
@@ -49,20 +61,27 @@ const indexRoute = createRoute({
 const appRootRoute = createRoute({
   path: "app",
   getParentRoute: () => rootRoute,
-  component: AppRootPage
+  component: AppRoot
 })
 
 const appRoutes = [
-  // createRoute({
-  //   path: "playlists",
-  //   component: PlaylistsPage,
-  //   getParentRoute: () => appRootRoute,
-  //   // loader: ({ context }) =>
-  //   //   context.queryClient.prefetchQuery(playlistsQueryOptions),
-  // }),
   createRoute({
-    path: "$id",
-    component: DAOPage,
+    path: "/",
+    component: DAOsPage,
+    getParentRoute: () => appRootRoute
+    // loader: ({ context }) =>
+    //   context.queryClient.prefetchQuery(playlistsQueryOptions),
+  }),
+  createRoute({
+    path: "proposals",
+    component: DAOProposalsPage,
+    getParentRoute: () => appRootRoute
+    // loader: ({ context }) =>
+    //   context.queryClient.prefetchQuery(playlistsQueryOptions),
+  }),
+  createRoute({
+    path: "proposals/$id",
+    component: SingleDAOPage,
     getParentRoute: () => appRootRoute
     // loader: ({ context, params }) =>
     //   Promise.all([

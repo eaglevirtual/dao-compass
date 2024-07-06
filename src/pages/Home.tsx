@@ -4,7 +4,7 @@ import React from "react"
 const Home = () => {
   // if (!isAuthenticated) return <UnauthenticatedHome />;
 
-  return <Navigate to="/app" />
+  return <Navigate to="/app/proposals/$id" params={{ id: "132" }} />
 }
 
 export default Home
