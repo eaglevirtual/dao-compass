@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router"
+import { useNavigate, useRouter } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight, Plus } from "lucide-react"
 import React from "react"
 
@@ -29,11 +29,17 @@ export const Header = ({
 }
 
 const Settings = () => {
+  const router = useRouter()
   const navigate = useNavigate()
 
   return (
     <div className="font-montserrat px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <Header title="Settings" />
+      <Header
+        title="Settings"
+        onBackClick={() => {
+          router.history.back()
+        }}
+      />
       <Spacer height={40} />
 
       <div

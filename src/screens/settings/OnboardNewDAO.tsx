@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router"
+import { useRouter } from "@tanstack/react-router"
 import React from "react"
 
 import DAOOnboardingForm from "~components/DAOOnboardingForm"
@@ -7,12 +7,14 @@ import Spacer from "~components/primitives/Spacer"
 import { Header } from "."
 
 const OnboardNewDAO = () => {
-  const navigate = useNavigate()
+  const router = useRouter()
   return (
     <div className="font-montserrat px-4 py-2 flex flex-col dark:bg-black bg-white">
       <Header
         title="Onboard new DAO"
-        onBackClick={() => navigate({ to: "/app/settings" })}
+        onBackClick={() => {
+          router.history.back()
+        }}
       />
       <Spacer height={40} />
       <DAOOnboardingForm />

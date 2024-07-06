@@ -1,9 +1,10 @@
-import { Link, useParams } from "@tanstack/react-router"
+import { Link, Navigate, useNavigate } from "@tanstack/react-router"
 import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
   Moon,
+  Settings,
   Sun,
   TriangleAlert
 } from "lucide-react"
@@ -25,31 +26,24 @@ import {
   TabsTrigger
 } from "~components/primitives/TabsList"
 import { ProfileDropdown } from "~components/ProfileDropdown"
-import { SettingsDropdown } from "~components/SettingsDropdown"
 import { useTheme } from "~context/ThemeContext"
 
 const Header = () => {
   const { isDarkMode, toggleDarkMode } = useTheme()
+  const navigate = useNavigate()
 
   return (
     <header className="flex items-center justify-between">
-      {/* <div className="flex">
-        <h1 className="text-black dark:text-white text-lg font-bold uppercase">
-          Nouns DAO&nbsp;{">"}&nbsp;
-        </h1>
-        <h1 className="text-black dark:text-white text-lg font-bold uppercase">
-          #100
-        </h1>
-      </div> */}
-
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink href="/">Home</BreadcrumbLink>
+            <BreadcrumbLink onClick={() => navigate({ to: "/app" })}>Home</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink href="/components">Nouns DAO</BreadcrumbLink>
+            <BreadcrumbLink onClick={() => navigate({ to: "/app/proposals" })}>
+              Nouns DAO
+            </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
@@ -62,8 +56,10 @@ const Header = () => {
         <button className="ml-auto p-2" onClick={toggleDarkMode}>
           {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
         </button>
-        <button className="ml-auto p-2">
-          <SettingsDropdown />
+        <button
+          className="ml-auto p-2"
+          onClick={() => navigate({ to: "/app/settings" })}>
+          <Settings color={isDarkMode ? "white" : "black"} />
         </button>
         <ProfileDropdown />
       </div>

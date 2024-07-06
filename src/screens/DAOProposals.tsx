@@ -1,4 +1,5 @@
-import { Clock, Moon, Star, Sun } from "lucide-react"
+import { useNavigate } from "@tanstack/react-router"
+import { Clock, Moon, Settings, Star, Sun } from "lucide-react"
 import React from "react"
 
 import {
@@ -10,11 +11,11 @@ import {
   BreadcrumbSeparator
 } from "~components/primitives/Breadcrumb"
 import { ProfileDropdown } from "~components/ProfileDropdown"
-import { SettingsDropdown } from "~components/SettingsDropdown"
 import { useTheme } from "~context/ThemeContext"
 
 const Header = () => {
   const { isDarkMode, toggleDarkMode } = useTheme()
+  const navigate = useNavigate()
 
   return (
     <header className="flex items-center justify-between">
@@ -34,8 +35,10 @@ const Header = () => {
         <button className="ml-auto p-2" onClick={toggleDarkMode}>
           {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
         </button>
-        <button className="ml-auto p-2">
-          <SettingsDropdown />
+        <button
+          className="ml-auto p-2"
+          onClick={() => navigate({ to: "/app/settings" })}>
+          <Settings color={isDarkMode ? "white" : "black"} />
         </button>
         <ProfileDropdown />
       </div>
@@ -71,9 +74,14 @@ const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
 
 const Proposal = () => {
   const { isDarkMode } = useTheme()
+  const navigate = useNavigate()
   const isFavorite = false
   return (
-    <div className="mb-3 cursor-pointer">
+    <div
+      className="mb-3 cursor-pointer"
+      onClick={() =>
+        navigate({ to: "/app/proposals/$id", params: { id: "132" } })
+      }>
       <div className="flex items-center space-x-4 rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
         <div className="flex justify-between w-full">
           <div className="flex flex-col">

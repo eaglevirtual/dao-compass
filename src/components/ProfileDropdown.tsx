@@ -20,6 +20,7 @@ import browser from "webextension-polyfill"
 
 import { useStorage } from "@plasmohq/storage/hook"
 
+import { Button } from "./primitives/Button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +35,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "./primitives/Dropdown"
-import { Button } from "./primitives/Button"
 
 export function ProfileDropdown() {
   const [user, setUser] = useStorage<UserType>("user")
@@ -50,12 +50,10 @@ export function ProfileDropdown() {
           />
         ) : (
           <Button
-            
             onClick={() => {
               const optionsURL = browser.runtime.getURL("options.html")
               window.open(optionsURL, "_blank", "noopener, noreferrer")
-            }}
-          >
+            }}>
             Log In
           </Button>
         )}
@@ -140,8 +138,7 @@ export function ProfileDropdown() {
               setUser(null)
               const optionsURL = browser.runtime.getURL("options.html")
               window.open(optionsURL, "_blank", "noopener, noreferrer")
-            }}
-          >
+            }}>
             <LogOut className="mr-2 h-4 w-4" />
             <span>Log out</span>
             <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>

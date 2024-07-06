@@ -51,7 +51,7 @@ const BreadcrumbLink = React.forwardRef<
     <Comp
       ref={ref}
       className={cn(
-        "transition-colors hover:text-foreground text-black dark:text-white text-md uppercase",
+        "transition-colors hover:text-foreground text-black dark:text-white text-md uppercase cursor-pointer",
         className
       )}
       {...props}
