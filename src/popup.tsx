@@ -21,6 +21,7 @@ import "~style.css"
 
 import { Toaster } from "~components/primitives/Toaster"
 import DAOsPage from "~screens/DAOs"
+import Settings from "~screens/settings"
 import OnboardNewDAO from "~screens/settings/OnboardNewDAO"
 
 interface RootContext {
@@ -89,6 +90,11 @@ const appRoutes = [
     //     context.queryClient.prefetchQuery(entriesQueryOptions(+params.id)),
     //     context.queryClient.prefetchQuery(playlistQueryOptions(+params.id)),
     //   ]),
+  }),
+  createRoute({
+    path: "settings",
+    component: Settings,
+    getParentRoute: () => appRootRoute
   }),
   createRoute({
     path: "settings/onboard",

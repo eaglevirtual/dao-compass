@@ -5,7 +5,7 @@ const Home = () => {
   // if (!isAuthenticated) return <UnauthenticatedHome />;
 
   // return <Navigate to="/app/proposals/$id" params={{ id: "132" }} />
-  return <Navigate to="/app/settings/onboard" />
+  return <Navigate to="/app/settings" />
 }
 
 export default Home
