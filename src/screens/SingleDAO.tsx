@@ -1,3 +1,4 @@
+import { Link, useParams } from "@tanstack/react-router"
 import {
   ArrowRight,
   ChevronDown,
@@ -7,7 +8,7 @@ import {
   TriangleAlert
 } from "lucide-react"
 import React, { useState } from "react"
-import { Link, useParams } from "@tanstack/react-router";
+
 import { Badge } from "~components/primitives/Badge"
 import {
   Breadcrumb,
@@ -226,8 +227,6 @@ const AnalysisTabContent = () => {
 }
 
 const DAOPage = () => {
-  const { id } = useParams({ from: "/app/proposals/$id" })
-  console.log({id})
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
       <Header />
