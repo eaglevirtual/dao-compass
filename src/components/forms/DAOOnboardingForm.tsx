@@ -30,7 +30,7 @@ import {
 import { toast } from "~hooks/use-toast"
 import { cn } from "~lib/tailwind"
 
-import { Textarea } from "./primitives/Textarea"
+import { Textarea } from "../primitives/Textarea"
 
 const providers = [
   { label: "Tally", value: "tally" },
