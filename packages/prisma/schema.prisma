@@ -1,0 +1,78 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
+}
+
+datasource db {
+  provider     = "postgresql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+enum DAOPlatform {
+  TALLY
+  CUSTOM
+}
+
+model DAO {
+  id             String      @id @default(cuid())
+  externalId     String /// daoId
+  slug           String
+  name           String
+  proposalsCount Int
+  logo           String
+  platform       DAOPlatform
+  metadata       Json /// Additional Platform specific metadata - For tally -> {chainIds: String[], governorIds    String[]}
+  proposals      Proposal[]
+
+  @@unique([platform, externalId])
+}
+
+// TODO: Look through below schemas
+
+model Proposal {
+  id         String   @id @default(cuid())
+  proposalId String   @unique
+  dao        DAO      @relation(fields: [daoId], references: [id])
+  daoId      String
+  actions    Action[]
+
+  @@index([daoId])
+}
+
+model Action {
+  id           String        @id @default(cuid())
+  proposal     Proposal      @relation(fields: [proposalId], references: [id])
+  proposalId   String
+  target       String
+  value        String
+  trxType      String
+  functionCall FunctionCall?
+}
+
+model FunctionCall {
+  id                String             @id @default(cuid())
+  action            Action             @relation(fields: [actionId], references: [id])
+  actionId          String             @unique
+  functionSignature String
+  functionName      String
+  arguments         FunctionArgument[]
+}
+
+model FunctionArgument {
+  id             String       @id @default(cuid())
+  functionCall   FunctionCall @relation(fields: [functionCallId], references: [id])
+  functionCallId String
+  index          Int
+  value          Json
+  created        DateTime     @default(now())
+}
+
+model NativeTransaction {
+  id          String @id @default(cuid())
+  proposalId  String
+  trxType     String
+  target      String
+  value       String
+  communityId String
+}
