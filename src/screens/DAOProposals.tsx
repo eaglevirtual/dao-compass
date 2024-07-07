@@ -1,49 +1,13 @@
 import { useNavigate } from "@tanstack/react-router"
-import { Clock, Moon, Settings, Star, Sun } from "lucide-react"
+import { Clock, Star } from "lucide-react"
 import React from "react"
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from "~components/primitives/Breadcrumb"
-import { ProfileDropdown } from "~components/ProfileDropdown"
+import Header from "~components/Header"
 import { useTheme } from "~context/ThemeContext"
 
-const Header = () => {
-  const { isDarkMode, toggleDarkMode } = useTheme()
-  const navigate = useNavigate()
-
-  return (
-    <header className="flex items-center justify-between">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/">Home</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>Nouns DAO</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      <div className="flex items-center">
-        <button className="ml-auto p-2" onClick={toggleDarkMode}>
-          {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
-        </button>
-        <button
-          className="ml-auto p-2"
-          onClick={() => navigate({ to: "/app/settings" })}>
-          <Settings color={isDarkMode ? "white" : "black"} />
-        </button>
-        <ProfileDropdown />
-      </div>
-    </header>
-  )
+const DAOProposalsHeader = () => {
+  const breadcrumbItems = [{ label: "Home", link: "/app" }, { label: "Nouns DAO" }]
+  return <Header breadcrumbItems={breadcrumbItems} />
 }
 
 const mockData = `
@@ -139,7 +103,7 @@ const Proposal = () => {
 const AppRootPage = () => {
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <Header />
+      <DAOProposalsHeader />
       {/* <hr className="border-gray-300 my-4" /> */}
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">

@@ -1,70 +1,23 @@
-import { Link, Navigate, useNavigate } from "@tanstack/react-router"
-import {
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  Moon,
-  Settings,
-  Sun,
-  TriangleAlert
-} from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { ArrowRight, ChevronDown, ChevronUp, TriangleAlert } from "lucide-react"
 import React, { useState } from "react"
+import Header from "~components/Header"
 
 import { Badge } from "~components/primitives/Badge"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from "~components/primitives/Breadcrumb"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger
 } from "~components/primitives/TabsList"
-import { ProfileDropdown } from "~components/ProfileDropdown"
-import { useTheme } from "~context/ThemeContext"
 
-const Header = () => {
-  const { isDarkMode, toggleDarkMode } = useTheme()
-  const navigate = useNavigate()
-
-  return (
-    <header className="flex items-center justify-between">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink onClick={() => navigate({ to: "/app" })}>Home</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink onClick={() => navigate({ to: "/app/proposals" })}>
-              Nouns DAO
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>#100</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      <div className="flex items-center">
-        <button className="ml-auto p-2" onClick={toggleDarkMode}>
-          {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
-        </button>
-        <button
-          className="ml-auto p-2"
-          onClick={() => navigate({ to: "/app/settings" })}>
-          <Settings color={isDarkMode ? "white" : "black"} />
-        </button>
-        <ProfileDropdown />
-      </div>
-    </header>
-  )
+const SingleDAOHeader = () => {
+  const breadcrumbItems = [
+    { label: "Home", link: "/app" },
+    { label: "Nouns DAO", link: "/app/proposals" },
+    { label: "#100" }
+  ]
+  return <Header breadcrumbItems={breadcrumbItems} />
 }
 
 const mockData = `
@@ -225,8 +178,7 @@ const AnalysisTabContent = () => {
 const DAOPage = () => {
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <Header />
-      {/* <hr className="border-gray-300 my-4" /> */}
+      <SingleDAOHeader />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
           Make Nouns visible from space

@@ -1,54 +1,21 @@
 import { useNavigate } from "@tanstack/react-router"
-import { Clock, Moon, Settings, Star, Sun } from "lucide-react"
+import { Clock, Star } from "lucide-react"
 import React from "react"
 
+import Header from "~components/Header"
 import {
   Avatar,
   AvatarFallback,
   AvatarImage
 } from "~components/primitives/Avatar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage
-} from "~components/primitives/Breadcrumb"
-import { ProfileDropdown } from "~components/ProfileDropdown"
 import { useTheme } from "~context/ThemeContext"
 
 import { CircleNumber } from "./SingleDAO"
 
-const Header = () => {
-  const { isDarkMode, toggleDarkMode } = useTheme()
-  const navigate = useNavigate()
-  return (
-    <header className="flex items-center justify-between">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbPage>Home</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      <div className="flex items-center">
-        <button className="ml-auto p-2" onClick={toggleDarkMode}>
-          {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
-        </button>
-        <button
-          className="ml-auto p-2"
-          onClick={() => navigate({ to: "/app/settings" })}>
-          <Settings color={isDarkMode ? "white" : "black"} />
-        </button>
-        <ProfileDropdown />
-      </div>
-    </header>
-  )
+const DAOsHeader = () => {
+  const breadcrumbItems = [{ label: "Home" }]
+  return <Header breadcrumbItems={breadcrumbItems} />
 }
-
-const mockData = `
-  Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
-`
 
 type BadgeProps = {
   text: string
@@ -135,8 +102,7 @@ const Proposal = () => {
 const DAOsPage = () => {
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <Header />
-      {/* <hr className="border-gray-300 my-4" /> */}
+      <DAOsHeader />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
           Select a DAO to explore
