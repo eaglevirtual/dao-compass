@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Plus } from "lucide-react"
 import React from "react"
 
 import Spacer from "~components/primitives/Spacer"
+import { useTheme } from "~context/ThemeContext"
 
 export const Header = ({
   title,
@@ -11,10 +12,12 @@ export const Header = ({
   title: string
   onBackClick?: () => void
 }) => {
+  const { isDarkMode } = useTheme()
+
   return (
     <header className="flex items-center w-full">
       <ArrowLeft
-        color="white"
+        color={isDarkMode ? "white" : "black"}
         size={24}
         onClick={onBackClick}
         className="cursor-pointer"
