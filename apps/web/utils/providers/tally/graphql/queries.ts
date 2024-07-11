@@ -8,6 +8,7 @@ query ExploreOrgs($input: OrganizationsInput!) {
         name
         chainIds
         proposalsCount
+        hasActiveProposals
         governorIds
         metadata {
           icon

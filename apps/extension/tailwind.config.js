@@ -32,7 +32,7 @@ module.exports = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
-        redWarning: "hsl(var(--red-warning))",
+        greenTag: "hsl(var(--green-tag))",
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",

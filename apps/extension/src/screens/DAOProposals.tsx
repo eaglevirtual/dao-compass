@@ -59,8 +59,8 @@ const Proposal = () => {
                 <CardTag
                   text="Ending Soon"
                   icon={<Clock size={16} />}
-                  bgColor="bg-redWarning/20"
-                  textColor="text-redWarning"
+                  bgColor="bg-green/20"
+                  textColor="text-green"
                 />
                 <Star
                   size={20}

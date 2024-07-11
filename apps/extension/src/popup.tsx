@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import {
   createRootRouteWithContext,
   createRoute,
@@ -20,7 +20,7 @@ import SingleDAOPage from "./screens/SingleDAO"
 import "src/style.css"
 
 import { Toaster } from "./components/primitives/Toaster"
-import DAOsPage from "./screens/DAOs"
+import DAOsPage, { daosQueryOptions } from "./screens/DAOs"
 import Settings from "./screens/settings"
 import OnboardNewDAO from "./screens/settings/OnboardNewDAO"
 
@@ -70,9 +70,8 @@ const appRoutes = [
   createRoute({
     path: "/",
     component: DAOsPage,
-    getParentRoute: () => appRootRoute
-    // loader: ({ context }) =>
-    //   context.queryClient.prefetchQuery(playlistsQueryOptions),
+    getParentRoute: () => appRootRoute,
+    // loader: ({ context }) => context.queryClient.prefetchQuery(daosQueryOptions)
   }),
   createRoute({
     path: "proposals",
@@ -155,10 +154,12 @@ declare module "@tanstack/react-router" {
 
 const IndexPopup = () => {
   return (
-    <ThemeProvider>
-      <Toaster />
-      <RouterProvider router={router} />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <Toaster />
+        <RouterProvider router={router} />
+      </ThemeProvider>
+    </QueryClientProvider>
   )
 }
 
