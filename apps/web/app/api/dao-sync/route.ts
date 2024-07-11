@@ -1,3 +1,4 @@
+import { parseRequestBody } from "@/app/common/requests";
 import prisma, { DAOPlatform } from "@/utils/prisma/client";
 import { ProviderName, getProvider, providers } from "@/utils/providers";
 import { NextResponse } from "next/server";
@@ -11,57 +12,71 @@ const postBodySchema = z.object({
     .refine((val) => providerNames.includes(val), "Invalid provider"),
 });
 
-export async function POST(req: Request) {
-  const reqBody = await req.json();
-  let providerName;
-
-  try {
-    ({ provider: providerName } = postBodySchema.parse(reqBody));
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors[0].message }, { status: 400 });
-    } else {
-      throw error;
-    }
-  }
-
+/**
+ * Sync DAOs from a provider (eg. tally) to the database
+ */
+async function fetchProviderDAOs(providerName: ProviderName) {
   const provider = getProvider(providerName);
-
   if (!provider) {
-    return NextResponse.json({ error: "Invalid provider" }, { status: 400 });
+    return { error: "Invalid provider", status: 400 };
+  }
+  const daos = await provider.fetchAllDAOs();
+  return { daos, providerName };
+}
+
+async function upsertDAOs(daos: any[], providerName: DAOPlatform) {
+  const transactions = daos.map((dao) =>
+    prisma.dAO.upsert({
+      where: {
+        platform_externalId: {
+          platform: providerName,
+          externalId: dao.externalId,
+        },
+      },
+      update: {
+        slug: dao.slug,
+        name: dao.name,
+        proposalsCount: dao.proposalsCount,
+        logo: dao.logo,
+        metadata: dao.metadata,
+      },
+      create: {
+        externalId: dao.externalId,
+        slug: dao.slug,
+        name: dao.name,
+        proposalsCount: dao.proposalsCount,
+        logo: dao.logo,
+        platform: providerName,
+        metadata: dao.metadata,
+      },
+    })
+  );
+
+  await prisma.$transaction(transactions);
+}
+
+export async function POST(req: Request) {
+  const parsedReq = await parseRequestBody(req, postBodySchema);
+
+  if (parsedReq.error) {
+    return NextResponse.json(
+      { error: parsedReq.error },
+      { status: parsedReq.status }
+    );
   }
 
-  const daos = await provider.fetchAllDAOs();
+  const { provider } = parsedReq.data!;
+  const fetchedDAOs = await fetchProviderDAOs(provider as ProviderName);
 
-  // Batch upsert using a transaction
-  await prisma.$transaction(
-    daos.map((dao) =>
-      prisma.dAO.upsert({
-        where: {
-          platform_externalId: {
-            platform: providerName as DAOPlatform,
-            externalId: dao.externalId,
-          },
-        },
-        update: {
-          slug: dao.slug,
-          name: dao.name,
-          proposalsCount: dao.proposalsCount,
-          logo: dao.logo,
-          metadata: dao.metadata,
-        },
-        create: {
-          externalId: dao.externalId,
-          slug: dao.slug,
-          name: dao.name,
-          proposalsCount: dao.proposalsCount,
-          logo: dao.logo,
-          platform: providerName as DAOPlatform,
-          metadata: dao.metadata,
-        },
-      })
-    )
-  );
+  if ("error" in fetchedDAOs) {
+    return NextResponse.json(
+      { error: fetchedDAOs.error },
+      { status: fetchedDAOs.status }
+    );
+  }
+
+  const { daos } = fetchedDAOs;
+  await upsertDAOs(daos, provider as DAOPlatform);
 
   return NextResponse.json({ success: true });
 }
