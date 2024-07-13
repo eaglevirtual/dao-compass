@@ -123,8 +123,8 @@ const Proposal = ({ dao }: { dao: Idao }) => {
             <AvatarImage src={dao.logo} alt={`${dao.name} logo`} />
             <AvatarFallback>{generateInitials(dao.name)}</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col flex-1">
-            <div className="flex justify-between">
+          <div className="flex flex-col flex-1 gap-2">
+            <div className="flex justify-between min-h-8">
               <h3 className="text-base leading-none font-semibold line-clamp-2">
                 {dao.name}
               </h3>
