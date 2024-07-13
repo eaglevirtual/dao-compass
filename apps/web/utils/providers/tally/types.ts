@@ -172,6 +172,9 @@ export type TallyProposal = {
   metadata: {
     description: string;
   };
+  start: {
+    timestamp: string;
+  };
   block: {
     timestamp: string;
   };

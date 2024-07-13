@@ -1,17 +1,24 @@
 import prisma from "@/utils/prisma/client";
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 /**
  * Get all proposals for a DAO
  */
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
+  const url = req.nextUrl;
+  const daoId = url.searchParams.get("daoId");
+
+  if (!daoId) {
+    return NextResponse.json({ error: "Invalid DAO ID" }, { status: 400 });
+  }
+
   try {
     const daos = await prisma.proposal.findMany({
-      include: {
-        proposals: true,
+      where: {
+        daoId,
       },
       orderBy: {
-        proposalsCount: "desc",
+        endsAt: "desc",
       },
     });
     return NextResponse.json(daos, { status: 200 });

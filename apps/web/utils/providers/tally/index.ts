@@ -134,7 +134,7 @@ export async function fetchAllTallyProposals(communityId: string) {
 
   let count = 0;
   while (true) {
-    if (count >= 8) {
+    if (count >= 2) {
       break;
     }
 

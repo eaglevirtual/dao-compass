@@ -42,6 +42,7 @@ model Proposal {
   externalId String   @unique
   dao        DAO      @relation(fields: [daoId], references: [id])
   daoId      String
+  endsAt     DateTime
   actions    Action[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

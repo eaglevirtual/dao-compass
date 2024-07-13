@@ -1,37 +1,37 @@
-import { queryOptions } from "@tanstack/react-query"
-import { useNavigate, useParams } from "@tanstack/react-router"
-import { Clock, Star } from "lucide-react"
-import React from "react"
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { Clock, Star } from "lucide-react";
+import type React from "react";
 
-import Header from "src/components/Header"
-import { useTheme } from "src/context/ThemeContext"
-import { BASE_URL } from "src/lib/queryClient"
+import Header from "src/components/Header";
+import { useTheme } from "src/context/ThemeContext";
+import { BASE_URL } from "src/lib/queryClient";
 
-const DAOProposalsHeader = () => {
-  const breadcrumbItems = [{ label: "Home", link: "/app" }, { label: "Nouns DAO" }]
-  return <Header breadcrumbItems={breadcrumbItems} />
-}
+const DaoProposalsHeader = () => {
+  const breadcrumbItems = [
+    { label: "Home", link: "/app" },
+    { label: "Nouns DAO" },
+  ];
+  return <Header breadcrumbItems={breadcrumbItems} />;
+};
 
 const mockData = `
   Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
-`
-
-interface IProposal {
-
-}
+`;
 
 type BadgeProps = {
-  text: string
-  icon?: React.ReactNode
-  bgColor: string
-  textColor: string
-  children?: React.ReactNode
-}
+  text: string;
+  icon?: React.ReactNode;
+  bgColor: string;
+  textColor: string;
+  children?: React.ReactNode;
+};
 
 const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
   return (
     <div
-      className={`${textColor} text-sm font-semibold ${bgColor} rounded-full px-2 py-1 mb-2 w-min whitespace-nowrap`}>
+      className={`${textColor} text-sm font-semibold ${bgColor} rounded-full px-2 py-1 mb-2 w-min whitespace-nowrap`}
+    >
       <div className="flex items-center">
         {icon && icon}
         {icon && <span className="ml-2">{text}</span>}
@@ -39,20 +39,37 @@ const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
         {children}
       </div>
     </div>
-  )
-}
+  );
+};
 
-const Proposal = () => {
-  const { isDarkMode } = useTheme()
-  const navigate = useNavigate()
+const Proposal = ({ proposal }: { proposal: IProposal }) => {
+  const { isDarkMode } = useTheme();
+  const navigate = useNavigate();
 
-  const isFavorite = false
+  const isFavorite = false;
+
+  const handleNavigation = () => {
+    navigate({
+      to: "/app/proposals/$id",
+      params: { id: proposal?.id },
+    });
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault(); // Prevent the default action to avoid scrolling
+      handleNavigation();
+    }
+  };
+
+  const isActive = new Date(proposal.endsAt) > new Date();
+
   return (
     <div
       className="mb-3 cursor-pointer"
-      onClick={() =>
-        navigate({ to: "/app/proposals/$id", params: { id: "132" } })
-      }>
+      onClick={handleNavigation}
+      onKeyDown={handleKeyDown}
+    >
       <div className="flex items-center space-x-4 rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
         <div className="flex justify-between w-full">
           <div className="flex flex-col">
@@ -63,12 +80,14 @@ const Proposal = () => {
                 textColor="text-white"
               />
               <div className="flex gap-2">
-                <CardTag
-                  text="Ending Soon"
-                  icon={<Clock size={16} />}
-                  bgColor="bg-green/20"
-                  textColor="text-green"
-                />
+                {isActive ? (
+                  <CardTag
+                    text="Ending Soon"
+                    icon={<Clock size={16} />}
+                    bgColor="bg-greenTag/60"
+                    textColor="text-green"
+                  />
+                ) : null}
                 <Star
                   size={20}
                   fill={
@@ -104,29 +123,41 @@ const Proposal = () => {
         </div>
       </div>
     </div>
-  )
+  );
+};
+
+const fetchProposals = async (daoId: string) => {
+  const proposals = await fetch(
+    `${BASE_URL}/api/proposals?daoId=${daoId}`,
+  ).then((res) => res.json());
+  return proposals;
+};
+
+interface IProposal {
+  id: string;
+  daoId: string;
+  externalId: string;
+  endsAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-// const fetchProposals = async () => {
-//   const proposals = await fetch(`${BASE_URL}/api/proposals`).then((res) => res.json())
-//   return proposals
-// }
-
-// export const daosQueryOptions = queryOptions<IProposal[]>({
-//   queryKey: ["proposals"],
-//   queryFn: () => fetchProposals(),
-//   refetchOnMount: true,
-//   staleTime: 1000 * 60
-// })
-
+const proposalsQueryOptions = (daoId: string) =>
+  queryOptions<IProposal[]>({
+    queryKey: ["proposals", daoId],
+    queryFn: () => fetchProposals(daoId),
+    refetchOnMount: true,
+    staleTime: 1000 * 60,
+  });
 
 const AppRootPage = () => {
-  const { daoId } = useParams({from: "/app/proposals/$daoId"})
-  console.log({daoId})
-  
+  const { daoId } = useParams({ from: "/app/proposals/$daoId" });
+  const { data: proposals, refetch } = useQuery(proposalsQueryOptions(daoId));
+  console.log({ proposals });
+
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <DAOProposalsHeader />
+      <DaoProposalsHeader />
       {/* <hr className="border-gray-300 my-4" /> */}
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
@@ -137,9 +168,13 @@ const AppRootPage = () => {
       <h4 className="text-black dark:text-white text-lg font-semibold mb-2">
         Favorites
       </h4>
-      <Proposal />
+      {proposals?.length
+        ? proposals.map((proposal) => (
+            <Proposal proposal={proposal} key={proposal.id} />
+          ))
+        : null}
     </div>
-  )
-}
+  );
+};
 
-export default AppRootPage
+export default AppRootPage;

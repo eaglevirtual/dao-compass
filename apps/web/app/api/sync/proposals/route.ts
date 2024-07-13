@@ -76,21 +76,6 @@ function createActionsFromCalls(
       };
     }
 
-    // decodedData?.args?.map((arg, argIndex) => {
-    //   try {
-    //     const serializedArg = serializeArg(arg);
-    //   } catch (error) {
-    //     console.log("Error serializing arg");
-    //     console.log({ decodedData });
-    //     console.log({ argss: decodedData?.args });
-    //     console.log("Arg");
-    //     console.log({ argIndex });
-    //     console.log({ arg });
-    //     console.log(error);
-    //     console.log("---");
-    //   }
-    // });
-
     return {
       ...baseAction,
       functionCall: {
@@ -116,43 +101,10 @@ async function upsertProposals(daoInDb: DAO, proposals: TallyProposal[]) {
     return;
   }
 
-  // const transactions1 = proposals.map((proposal) => ({
-  //   externalId: proposal.id,
-  //   update: {},
-  //   create: {
-  //     externalId: proposal.id,
-  //     daoId: daoInDb.id,
-  //     actions: {
-  //       create: createActionsFromCalls(proposal.executableCalls, proposal.id),
-  //     },
-  //   },
-  // }));
-
-  // console.log({
-  //   transactions1: transactions1[0],
-  //   trxActions: transactions1[0]?.create?.actions?.create,
-  //   funcCall: transactions1[0]?.create?.actions?.create?.[0]?.functionCall,
-  //   args: transactions1[0]?.create?.actions?.create?.[0]?.functionCall?.create
-  //     ?.arguments?.create,
-  // });
-
-  // proposals?.map((proposal) => {
-  //   if (proposal?.id !== "2347987273632449924") {
-  //     try {
-  //       const createActionsPayload: Prisma.ActionCreateWithoutProposalInput[] =
-  //         createActionsFromCalls(proposal.executableCalls, proposal.id);
-  //     } catch (error) {
-  //       console.log("Error upserting proposal");
-  //       // console.log(proposal);
-  //       console.log(error);
-  //       console.log("---");
-  //     }
-  //   }
-  // });
-
   const transactions = proposals.map((proposal) => {
     const createActionsPayload: Prisma.ActionCreateWithoutProposalInput[] =
       createActionsFromCalls(proposal.executableCalls, proposal.id);
+
     return prisma.proposal.upsert({
       where: {
         externalId: proposal.id,
@@ -164,6 +116,7 @@ async function upsertProposals(daoInDb: DAO, proposals: TallyProposal[]) {
       create: {
         externalId: proposal.id,
         daoId: daoInDb.id,
+        endsAt: new Date(proposal?.start?.timestamp),
         actions: {
           create: createActionsPayload,
         },
@@ -198,7 +151,7 @@ export async function POST(req: Request) {
     error: fetchedProposalsError,
     status: fetchedProposalsStatus,
   } = await fetchProviderDaoProposals(provider, daoInDb.externalId);
-  console.log({ fetchedProposalsError, fetchedProposalsStatus });
+
   if (fetchedProposalsError) {
     return NextResponse.json(
       { error: fetchedProposalsError },
@@ -211,7 +164,7 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json(
-    { message: "DAOs synced successfully" },
+    { message: "Proposals synced successfully" },
     { status: 200 },
   );
 }

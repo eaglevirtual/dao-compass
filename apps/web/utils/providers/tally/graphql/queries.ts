@@ -45,6 +45,14 @@ query GovernanceProposals($input: ProposalsInput!) {
         block {
           timestamp
         }
+        start {
+          ... on Block {
+            timestamp
+          }
+          ... on BlocklessTimestamp {
+            timestamp
+          }
+        }
         governor {
           id
           quorum
