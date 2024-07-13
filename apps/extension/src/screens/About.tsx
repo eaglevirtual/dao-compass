@@ -1,5 +1,3 @@
-import React from "react"
-
 const AboutPage = () => {
   return (
     <div className="font-montserrat w-[27rem] h-[60rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
@@ -10,7 +8,7 @@ const AboutPage = () => {
         </h3>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default AboutPage
+export default AboutPage;

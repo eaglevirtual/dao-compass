@@ -14,6 +14,11 @@ enum DAOPlatform {
   CUSTOM
 }
 
+enum TransactionType {
+  NATIVE
+  CONTRACT
+}
+
 model DAO {
   id             String      @id @default(cuid())
   externalId     String /// daoId
@@ -24,6 +29,8 @@ model DAO {
   platform       DAOPlatform
   metadata       Json /// Additional Platform specific metadata - For tally -> {chainIds: String[], governorIds    String[]}
   proposals      Proposal[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   @@unique([platform, externalId])
 }
@@ -32,22 +39,33 @@ model DAO {
 
 model Proposal {
   id         String   @id @default(cuid())
-  proposalId String   @unique
+  externalId String   @unique
   dao        DAO      @relation(fields: [daoId], references: [id])
   daoId      String
   actions    Action[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([daoId])
+  @@index([externalId])
 }
 
 model Action {
-  id           String        @id @default(cuid())
-  proposal     Proposal      @relation(fields: [proposalId], references: [id])
-  proposalId   String
-  target       String
-  value        String
-  trxType      String
-  functionCall FunctionCall?
+  id                  String             @id @default(cuid())
+  proposal            Proposal           @relation(fields: [proposalId], references: [id])
+  proposalId          String
+  index               Int
+  target              String
+  value               String
+  trxType             TransactionType
+  functionCall        FunctionCall?
+  nativeTransaction   NativeTransaction? @relation(fields: [nativeTransactionId], references: [id])
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  nativeTransactionId String?
+
+  @@index([proposalId])
+  @@index([nativeTransactionId])
 }
 
 model FunctionCall {
@@ -57,6 +75,9 @@ model FunctionCall {
   functionSignature String
   functionName      String
   arguments         FunctionArgument[]
+  calldata          String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model FunctionArgument {
@@ -64,15 +85,20 @@ model FunctionArgument {
   functionCall   FunctionCall @relation(fields: [functionCallId], references: [id])
   functionCallId String
   index          Int
-  value          Json
-  created        DateTime     @default(now())
+  value          String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([functionCallId])
 }
 
 model NativeTransaction {
-  id          String @id @default(cuid())
-  proposalId  String
-  trxType     String
-  target      String
-  value       String
-  communityId String
+  id         String   @id @default(cuid())
+  proposalId String
+  trxType    String
+  target     String
+  value      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  Action     Action[]
 }

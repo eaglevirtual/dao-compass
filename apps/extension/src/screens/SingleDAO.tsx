@@ -1,34 +1,39 @@
-import { Link } from "@tanstack/react-router"
-import { ArrowRight, ChevronDown, ChevronUp, TriangleAlert } from "lucide-react"
-import React, { useState } from "react"
-import Header from "src/components/Header"
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  TriangleAlert,
+} from "lucide-react";
+import { useState } from "react";
+import Header from "src/components/Header";
 
-import { Badge } from "src/components/primitives/Badge"
+import { Badge } from "src/components/primitives/Badge";
 import {
   Tabs,
   TabsContent,
   TabsList,
-  TabsTrigger
-} from "src/components/primitives/TabsList"
+  TabsTrigger,
+} from "src/components/primitives/TabsList";
 
-const SingleDAOHeader = () => {
+const singleDaoHeader = () => {
   const breadcrumbItems = [
     { label: "Home", link: "/app" },
     { label: "Nouns DAO", link: "/app/proposals" },
-    { label: "#100" }
-  ]
-  return <Header breadcrumbItems={breadcrumbItems} />
-}
+    { label: "#100" },
+  ];
+  return <Header breadcrumbItems={breadcrumbItems} />;
+};
 
 const mockData = `
   Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
-`
+`;
 
 const CollapsibleDescription = () => {
-  const [showAll, setShowAll] = useState(false)
-  const toggleShowAll = () => setShowAll(!showAll)
+  const [showAll, setShowAll] = useState(false);
+  const toggleShowAll = () => setShowAll(!showAll);
 
-  const displayedData = showAll ? mockData : `${mockData.slice(0, 300)}...`
+  const displayedData = showAll ? mockData : `${mockData.slice(0, 300)}...`;
 
   return (
     <div className="w-full max-w-4xl pt-4 bg-white dark:bg-black text-sm">
@@ -36,7 +41,8 @@ const CollapsibleDescription = () => {
       <div className="flex justify-center mt-2">
         <button
           onClick={toggleShowAll}
-          className="text-blue dark:text-white py-2 px-6 transition">
+          className="text-blue dark:text-white py-2 px-6 transition"
+        >
           <div className="flex">
             <span className="text-gray-500">
               {showAll ? "Show Less" : "Show All"}
@@ -46,8 +52,8 @@ const CollapsibleDescription = () => {
         </button>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const OverviewTabContent = () => {
   return (
@@ -69,16 +75,16 @@ const OverviewTabContent = () => {
         industry.
       </li>
     </ul>
-  )
-}
+  );
+};
 
 export const CircleNumber = ({ number }) => {
   return (
     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-black border-2 border-[#8B5E34] text-white text-sm">
       {number}
     </div>
-  )
-}
+  );
+};
 
 const OverallRisk = () => {
   return (
@@ -95,8 +101,8 @@ const OverallRisk = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const AddressScreening = () => {
   return (
@@ -138,8 +144,8 @@ const AddressScreening = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const AnomalousParameters = () => {
   return (
@@ -162,8 +168,8 @@ const AnomalousParameters = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const AnalysisTabContent = () => {
   return (
@@ -172,13 +178,13 @@ const AnalysisTabContent = () => {
       <AddressScreening />
       <AnomalousParameters />
     </>
-  )
-}
+  );
+};
 
 const DAOPage = () => {
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <SingleDAOHeader />
+      <singleDaoHeader />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
           Make Nouns visible from space
@@ -208,7 +214,7 @@ const DAOPage = () => {
         Check out who's building this
       </Link>
     </div>
-  )
-}
+  );
+};
 
-export default DAOPage
+export default DAOPage;

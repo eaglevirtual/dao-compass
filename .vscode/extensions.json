@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "biomejs.biome",
+    "aaron-bond.better-comments",
+    "bradlc.vscode-tailwindcss",
+    "prisma.prisma",
+    "inlang.vs-code-extension",
+    "graphite.gti-vscode"
+  ]
+}

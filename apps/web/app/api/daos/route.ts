@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import prisma from "@/utils/prisma/client";
+import { NextResponse } from "next/server";
 
 /**
  * Get all DAOs from the database
@@ -12,14 +12,14 @@ export async function GET(req: Request) {
       },
       orderBy: {
         proposalsCount: "desc",
-      }
+      },
     });
     return NextResponse.json(daos, { status: 200 });
   } catch (error) {
     console.error("Error fetching DAOs:", error);
     return NextResponse.json(
       { error: "Failed to fetch DAOs" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

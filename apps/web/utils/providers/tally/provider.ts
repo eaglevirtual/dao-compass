@@ -1,21 +1,25 @@
-import { fetchAllTallyDAOs } from ".";
-import { DAO, DAOProvider } from "../common/daoProvider";
+import { fetchAllTallyDAOs, fetchAllTallyProposals } from ".";
+import type { DAO, DAOProvider } from "../common/daoProvider";
 
+// TODO: Use inngest later - https://www.youtube.com/watch?v=KFoVdv08FoQ&pp=ygURaW5uZ2VzdCBzZWxmIGhvc3Q%3D
 export class TallyProvider implements DAOProvider {
   async fetchAllDAOs(): Promise<DAO[]> {
-    const tallyDAOs = await fetchAllTallyDAOs();
-    const daos: DAO[] = tallyDAOs.map((tallyDAO) => ({
-      externalId: tallyDAO.id,
-      slug: tallyDAO.slug,
-      name: tallyDAO.name,
-      proposalsCount: tallyDAO.proposalsCount,
-      logo: tallyDAO.icon,
+    const tallyDaOs = await fetchAllTallyDAOs();
+    const daos: DAO[] = tallyDaOs.map((tallyDao) => ({
+      externalId: tallyDao.id,
+      slug: tallyDao.slug,
+      name: tallyDao.name,
+      proposalsCount: tallyDao.proposalsCount,
+      logo: tallyDao.icon,
       platform: "TALLY",
       metadata: {
-        chainIds: tallyDAO.chainIds,
-        governorIds: tallyDAO.governorIds,
+        chainIds: tallyDao.chainIds,
+        governorIds: tallyDao.governorIds,
       },
     }));
     return daos;
+  }
+  async fetchAllProposals(daoId: string) {
+    return await fetchAllTallyProposals(daoId);
   }
 }

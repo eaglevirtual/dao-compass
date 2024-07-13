@@ -1,91 +1,90 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import type { User } from "@supabase/supabase-js"
-import { useEffect } from "react"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { User } from "@supabase/supabase-js";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { sendToBackground } from "@plasmohq/messaging"
-import { useStorage } from "@plasmohq/storage/hook"
+import { sendToBackground } from "@plasmohq/messaging";
+import { useStorage } from "@plasmohq/storage/hook";
 
+import "src/style.css";
 
-import "src/style.css"
-
+import { Button } from "./components/primitives/Button";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
-  FormMessage
-} from "./components/primitives/Form"
-import { toast } from "./hooks/use-toast"
-import { supabase } from "./core/supabase"
-import { Button } from "./components/primitives/Button"
+  FormMessage,
+} from "./components/primitives/Form";
+import { supabase } from "./core/supabase";
+import { toast } from "./hooks/use-toast";
 
 const FormSchema = z.object({
   email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters long")
-})
+  password: z.string().min(6, "Password must be at least 6 characters long"),
+});
 
 const IndexOptions = () => {
-  const [user, setUser] = useStorage<User>("user")
+  const [user, setUser] = useStorage<User>("user");
 
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema)
-  })
+    resolver: zodResolver(FormSchema),
+  });
 
   useEffect(() => {
     async function init() {
-      const { data, error } = await supabase.auth.getSession()
+      const { data, error } = await supabase.auth.getSession();
       if (error) {
-        console.error(error)
-        return
+        console.error(error);
+        return;
       }
 
       if (data.session) {
-        setUser(data.session.user)
+        setUser(data.session.user);
         sendToBackground({
           name: "init-session",
           body: {
             refresh_token: data.session.refresh_token,
-            access_token: data.session.access_token
-          }
-        })
+            access_token: data.session.access_token,
+          },
+        });
       }
     }
 
-    init()
-  }, [])
+    init();
+  }, []);
 
   const handleEmailLogin = async (
     type: "LOGIN" | "SIGNUP",
     email: string,
-    password: string
+    password: string,
   ) => {
     try {
       const { error, data } =
         type === "LOGIN"
           ? await supabase.auth.signInWithPassword({ email, password })
-          : await supabase.auth.signUp({ email, password })
+          : await supabase.auth.signUp({ email, password });
 
       if (error) {
-        toast({ title: "Error", description: error.message })
+        toast({ title: "Error", description: error.message });
       } else if (type === "SIGNUP" && !data.user) {
         toast({
           title: "Signup successful",
-          description: "A confirmation email has been sent!"
-        })
+          description: "A confirmation email has been sent!",
+        });
       } else {
-        setUser(data.user)
-        toast({ title: "Welcome!", description: "Login successful." })
+        setUser(data.user);
+        toast({ title: "Welcome!", description: "Login successful." });
       }
     } catch (error) {
       toast({
         title: "Error",
-        description: error.error_description || error.message
-      })
+        description: error.error_description || error.message,
+      });
     }
-  }
+  };
 
   return (
     <main className="flex justify-center items-center w-full h-screen bg-gray-100 dark:bg-gray-900">
@@ -96,9 +95,10 @@ const IndexOptions = () => {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit((data) =>
-              handleEmailLogin("LOGIN", data.email, data.password)
+              handleEmailLogin("LOGIN", data.email, data.password),
             )}
-            className="space-y-6">
+            className="space-y-6"
+          >
             {user ? (
               <>
                 <h3 className="text-2xl font-semibold text-gray-700 dark:text-gray-300 mb-4">
@@ -110,9 +110,10 @@ const IndexOptions = () => {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    supabase.auth.signOut()
-                    setUser(null)
-                  }}>
+                    supabase.auth.signOut();
+                    setUser(null);
+                  }}
+                >
                   Logout
                 </Button>
               </>
@@ -164,9 +165,10 @@ const IndexOptions = () => {
                     variant="secondary"
                     onClick={() =>
                       form.handleSubmit((data) =>
-                        handleEmailLogin("SIGNUP", data.email, data.password)
+                        handleEmailLogin("SIGNUP", data.email, data.password),
                       )()
-                    }>
+                    }
+                  >
                     Sign Up
                   </Button>
                 </div>
@@ -176,7 +178,7 @@ const IndexOptions = () => {
         </Form>
       </div>
     </main>
-  )
-}
+  );
+};
 
-export default IndexOptions
+export default IndexOptions;

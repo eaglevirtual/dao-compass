@@ -1,4 +1,4 @@
-import { DAOProvider } from "./common/daoProvider";
+import type { DAOProvider } from "./common/daoProvider";
 import { TallyProvider } from "./tally/provider";
 
 export const providers: Record<string, DAOProvider> = {
@@ -8,6 +8,8 @@ export const providers: Record<string, DAOProvider> = {
 
 export type ProviderName = keyof typeof providers;
 
-export function getProvider(providerName: ProviderName): DAOProvider | undefined {
+export function getProvider(
+  providerName: ProviderName,
+): DAOProvider | undefined {
   return providers[providerName];
 }

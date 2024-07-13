@@ -1,31 +1,31 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  Outlet,
+  type RouteComponent,
+  RouterProvider,
+  ScrollRestoration,
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  Outlet,
-  RouterProvider,
-  ScrollRestoration,
-  type RouteComponent
-} from "@tanstack/react-router"
+} from "@tanstack/react-router";
 
-import { ThemeProvider } from "./context/ThemeContext"
-import { queryClient } from "./lib/queryClient"
-import AboutPage from "./screens/About"
-import DAOProposalsPage from "./screens/DAOProposals"
-import HomePage from "./screens/Home"
-import NotFoundPage from "./screens/NotFound"
-import SingleDAOPage from "./screens/SingleDAO"
+import { ThemeProvider } from "./context/ThemeContext";
+import { queryClient } from "./lib/queryClient";
+import AboutPage from "./screens/About";
+import daoProposalsPage from "./screens/DAOProposals";
+import HomePage from "./screens/Home";
+import NotFoundPage from "./screens/NotFound";
+import singleDaoPage from "./screens/SingleDAO";
 
-import "src/style.css"
+import "src/style.css";
 
-import { Toaster } from "./components/primitives/Toaster"
-import DAOsPage, { daosQueryOptions } from "./screens/DAOs"
-import Settings from "./screens/settings"
-import OnboardNewDAO from "./screens/settings/OnboardNewDAO"
+import { Toaster } from "./components/primitives/Toaster";
+import daOsPage from "./screens/DAOs";
+import Settings from "./screens/settings";
+import onboardNewDao from "./screens/settings/OnboardNewDAO";
 
 interface RootContext {
-  queryClient: QueryClient
+  queryClient: QueryClient;
 }
 
 const Root: RouteComponent = () => {
@@ -34,8 +34,8 @@ const Root: RouteComponent = () => {
       <ScrollRestoration />
       <Outlet />
     </div>
-  )
-}
+  );
+};
 
 const AppRoot: RouteComponent = () => {
   return (
@@ -43,47 +43,47 @@ const AppRoot: RouteComponent = () => {
       <ScrollRestoration />
       <Outlet />
     </div>
-  )
-}
+  );
+};
 
 const rootRoute = createRootRouteWithContext<RootContext>()({
   // NotFoundPageComponent: () => {
   //   return <div>404</div>
   // },
-  component: Root
-})
+  component: Root,
+});
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/popup.html",
-  component: HomePage
-})
+  component: HomePage,
+});
 
 // App => /app/*
 const appRootRoute = createRoute({
   path: "app",
   getParentRoute: () => rootRoute,
-  component: AppRoot
-})
+  component: AppRoot,
+});
 
 const appRoutes = [
   createRoute({
     path: "/",
-    component: DAOsPage,
+    component: daOsPage,
     getParentRoute: () => appRootRoute,
     // loader: ({ context }) => context.queryClient.prefetchQuery(daosQueryOptions)
   }),
   createRoute({
-    path: "proposals",
-    component: DAOProposalsPage,
-    getParentRoute: () => appRootRoute
+    path: "proposals/$daoId",
+    component: daoProposalsPage,
+    getParentRoute: () => appRootRoute,
     // loader: ({ context }) =>
     //   context.queryClient.prefetchQuery(playlistsQueryOptions),
   }),
   createRoute({
     path: "proposals/$id",
-    component: SingleDAOPage,
-    getParentRoute: () => appRootRoute
+    component: singleDaoPage,
+    getParentRoute: () => appRootRoute,
     // loader: ({ context, params }) =>
     //   Promise.all([
     //     context.queryClient.prefetchQuery(entriesQueryOptions(+params.id)),
@@ -93,15 +93,15 @@ const appRoutes = [
   createRoute({
     path: "settings",
     component: Settings,
-    getParentRoute: () => appRootRoute
+    getParentRoute: () => appRootRoute,
   }),
   createRoute({
     path: "settings/onboard",
-    component: OnboardNewDAO,
-    getParentRoute: () => appRootRoute
+    component: onboardNewDao,
+    getParentRoute: () => appRootRoute,
     // loader: ({ context }) =>
     //   context.queryClient.prefetchInfiniteQuery(musicsQueryOptions),
-  })
+  }),
   // createRoute({
   //   path: "settings",
   //   component: SettingsPage,
@@ -117,38 +117,38 @@ const appRoutes = [
   //   component: NotFoundPage,
   //   getParentRoute: () => appRootRoute,
   // }),
-]
+];
 
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/about",
-  component: AboutPage
-})
+  component: AboutPage,
+});
 
 const NotFoundPageRoute = createRoute({
   path: "*",
   component: NotFoundPage,
-  getParentRoute: () => rootRoute
-})
+  getParentRoute: () => rootRoute,
+});
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
   appRootRoute.addChildren(appRoutes),
   aboutRoute,
-  NotFoundPageRoute
-])
+  NotFoundPageRoute,
+]);
 
 export const router = createRouter({
   routeTree,
   defaultPreload: "intent",
   defaultPreloadDelay: 200,
-  context: { queryClient }
-})
+  context: { queryClient },
+});
 
 // Register the router instance for type safety
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router
+    router: typeof router;
   }
 }
 
@@ -160,7 +160,7 @@ const IndexPopup = () => {
         <RouterProvider router={router} />
       </ThemeProvider>
     </QueryClientProvider>
-  )
-}
+  );
+};
 
-export default IndexPopup
+export default IndexPopup;

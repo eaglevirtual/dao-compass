@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router"
-import React from "react"
+import { Link } from "@tanstack/react-router";
 
 const NotFound = () => {
   return (
@@ -16,13 +15,14 @@ const NotFound = () => {
           <Link
             to="/"
             rel="noopener noreferrer"
-            className="rounded px-8 py-3 font-semibold">
+            className="rounded px-8 py-3 font-semibold"
+          >
             Back to homepage
           </Link>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default NotFound
+export default NotFound;

@@ -1,7 +1,6 @@
-import React from "react"
-import browser from "webextension-polyfill"
+import browser from "webextension-polyfill";
 
-import { Button } from "src/components/primitives/Button"
+import { Button } from "src/components/primitives/Button";
 
 const UnauthenticatedHome = () => {
   return (
@@ -16,14 +15,15 @@ const UnauthenticatedHome = () => {
         </p>
         <Button
           onClick={() => {
-            const optionsURL = browser.runtime.getURL("options.html")
-            window.open(optionsURL, "_blank", "noopener, noreferrer")
-          }}>
+            const optionsUrl = browser.runtime.getURL("options.html");
+            window.open(optionsUrl, "_blank", "noopener, noreferrer");
+          }}
+        >
           Log In
         </Button>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default UnauthenticatedHome
+export default UnauthenticatedHome;

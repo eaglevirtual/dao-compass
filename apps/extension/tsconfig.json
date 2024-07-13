@@ -1,8 +1,6 @@
 {
   "extends": "plasmo/templates/tsconfig.base",
-  "exclude": [
-    "node_modules"
-  ],
+  "exclude": ["node_modules"],
   "include": [
     ".plasmo/index.d.ts",
     "apps/extension/.plasmo/index.d.ts",
@@ -11,9 +9,7 @@
   ],
   "compilerOptions": {
     "paths": {
-      "~*": [
-        "apps/extension/src/*"
-      ]
+      "~*": ["apps/extension/src/*"]
     },
     "verbatimModuleSyntax": false,
     "baseUrl": "."

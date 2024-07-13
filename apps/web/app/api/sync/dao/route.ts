@@ -1,6 +1,7 @@
 import { parseRequestBody } from "@/app/common/requests";
-import prisma, { DAOPlatform } from "@/utils/prisma/client";
-import { ProviderName, getProvider, providers } from "@/utils/providers";
+import prisma, { type DAOPlatform } from "@/utils/prisma/client";
+import { type ProviderName, getProvider, providers } from "@/utils/providers";
+import type { DAO } from "@/utils/providers/common/daoProvider";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -15,16 +16,23 @@ const postBodySchema = z.object({
 /**
  * Sync DAOs from a provider (eg. tally) to the database
  */
-async function fetchProviderDAOs(providerName: ProviderName) {
+async function fetchProviderDaOs(
+  providerName: ProviderName,
+): Promise<{ daos?: DAO[]; error?: string; status?: number }> {
   const provider = getProvider(providerName);
   if (!provider) {
     return { error: "Invalid provider", status: 400 };
   }
-  const daos = await provider.fetchAllDAOs();
-  return { daos, providerName };
+
+  try {
+    const daos = await provider.fetchAllDAOs();
+    return { daos };
+  } catch (error) {
+    return { error: "Failed to fetch DAOs from provider", status: 500 };
+  }
 }
 
-async function upsertDAOs(daos: any[], providerName: DAOPlatform) {
+async function upsertDaOs(daos: DAO[], providerName: DAOPlatform) {
   const transactions = daos.map((dao) =>
     prisma.dAO.upsert({
       where: {
@@ -49,34 +57,40 @@ async function upsertDAOs(daos: any[], providerName: DAOPlatform) {
         platform: providerName,
         metadata: dao.metadata,
       },
-    })
+    }),
   );
 
   await prisma.$transaction(transactions);
 }
 
 export async function POST(req: Request) {
-  const parsedReq = await parseRequestBody(req, postBodySchema);
+  const { data, error } = await parseRequestBody(req, postBodySchema);
 
-  if (parsedReq.error) {
+  if (error || !data) {
+    return NextResponse.json({ error }, { status: 400 });
+  }
+
+  const { provider } = data;
+
+  const {
+    daos,
+    error: fetchedDaOsError,
+    status: fetchedDaOsStatus,
+  } = await fetchProviderDaOs(provider as ProviderName);
+
+  if (fetchedDaOsError) {
     return NextResponse.json(
-      { error: parsedReq.error },
-      { status: parsedReq.status }
+      { error: fetchedDaOsError },
+      { status: fetchedDaOsStatus },
     );
   }
 
-  const { provider } = parsedReq.data!;
-  const fetchedDAOs = await fetchProviderDAOs(provider as ProviderName);
-
-  if ("error" in fetchedDAOs) {
-    return NextResponse.json(
-      { error: fetchedDAOs.error },
-      { status: fetchedDAOs.status }
-    );
+  if (daos) {
+    await upsertDaOs(daos, provider as DAOPlatform);
   }
 
-  const { daos } = fetchedDAOs;
-  await upsertDAOs(daos, provider as DAOPlatform);
-
-  return NextResponse.json({ success: true });
+  return NextResponse.json(
+    { message: "DAOs synced successfully" },
+    { status: 200 },
+  );
 }

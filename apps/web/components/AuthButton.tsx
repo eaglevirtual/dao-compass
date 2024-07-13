@@ -8,7 +8,7 @@ export default async function AuthButton() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-console.log({user})
+  console.log({ user });
   const signOut = async () => {
     "use server";
 

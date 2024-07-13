@@ -1,60 +1,61 @@
-import { queryOptions, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
-import { Clock, Star } from "lucide-react"
-import React from "react"
-import Header from "src/components/Header"
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { Clock, Star } from "lucide-react";
+import type React from "react";
+import Header from "src/components/Header";
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage
-} from "src/components/primitives/Avatar"
-import { useTheme } from "src/context/ThemeContext"
-import { BASE_URL } from "src/lib/queryClient"
+  AvatarImage,
+} from "src/components/primitives/Avatar";
+import { useTheme } from "src/context/ThemeContext";
+import { BASE_URL } from "src/lib/queryClient";
 
-import { CircleNumber } from "./SingleDAO"
+import { CircleNumber } from "./SingleDAO";
 
-interface IDAOs {
-  id: string
-  externalId: string
-  slug: string
-  name: string
-  proposalsCount: number
-  hasActiveProposals: boolean
-  logo: string
-  platform: string
-  metadata: any
-  proposals: any[]
+interface Idao {
+  id: string;
+  externalId: string;
+  slug: string;
+  name: string;
+  proposalsCount: number;
+  hasActiveProposals: boolean;
+  logo: string;
+  platform: string;
+  metadata: any;
+  proposals: any[];
 }
 
-const fetchDAOs = async () => {
-  const daos = await fetch(`${BASE_URL}/api/daos`).then((res) => res.json())
-  return daos
-}
+const fetchDaOs = async () => {
+  const daos = await fetch(`${BASE_URL}/api/daos`).then((res) => res.json());
+  return daos;
+};
 
-export const daosQueryOptions = queryOptions<IDAOs[]>({
+export const daosQueryOptions = queryOptions<Idao[]>({
   queryKey: ["daos"],
-  queryFn: () => fetchDAOs(),
+  queryFn: () => fetchDaOs(),
   refetchOnMount: true,
-  staleTime: 1000 * 60
-})
+  staleTime: 1000 * 60,
+});
 
-const DAOsHeader = () => {
-  const breadcrumbItems = [{ label: "Home" }]
-  return <Header breadcrumbItems={breadcrumbItems} />
-}
+const DaosHeader = () => {
+  const breadcrumbItems = [{ label: "Home" }];
+  return <Header breadcrumbItems={breadcrumbItems} />;
+};
 
 type BadgeProps = {
-  text: string
-  icon?: React.ReactNode
-  bgColor: string
-  textColor: string
-  children?: React.ReactNode
-}
+  text: string;
+  icon?: React.ReactNode;
+  bgColor: string;
+  textColor: string;
+  children?: React.ReactNode;
+};
 
 const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
   return (
     <div
-      className={`${textColor} text-sm font-semibold ${bgColor} rounded-full px-2 py-1 mb-2 w-min whitespace-nowrap`}>
+      className={`${textColor} text-sm font-semibold ${bgColor} rounded-full px-2 py-1 mb-2 w-min whitespace-nowrap`}
+    >
       <div className="flex items-center">
         {icon && icon}
         {icon && <span className="ml-2">{text}</span>}
@@ -62,8 +63,8 @@ const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
         {children}
       </div>
     </div>
-  )
-}
+  );
+};
 
 /**
  * Generate Initials for a dao using the name
@@ -72,7 +73,9 @@ const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
  */
 function generateInitials(text: string): string {
   let newText = text;
-  if (newText.length == 2) return newText.toUpperCase();
+  if (newText.length === 2) {
+    return newText.toUpperCase();
+  }
 
   const splitText = newText.split(" ");
   if (splitText.length > 1) {
@@ -84,14 +87,32 @@ function generateInitials(text: string): string {
   return newText.toUpperCase();
 }
 
-const Proposal = ({ dao }: { dao: IDAOs }) => {
-  const { isDarkMode } = useTheme()
-  const navigate = useNavigate()
-  const isFavorite = false
+const Proposal = ({ dao }: { dao: Idao }) => {
+  const { isDarkMode } = useTheme();
+  const navigate = useNavigate();
+  const isFavorite = false;
+
+  const handleNavigation = () => {
+    navigate({
+      to: "/app/proposals/$daoId",
+      params: { daoId: dao.id },
+    });
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault(); // Prevent the default action to avoid scrolling
+      handleNavigation();
+    }
+  };
+
   return (
     <div
+      role="button"
       className="mb-3 cursor-pointer"
-      onClick={() => navigate({ to: "/app/proposals" })}>
+      onClick={handleNavigation}
+      onKeyDown={handleKeyDown}
+    >
       <div className="flex items-center space-x-4 rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
         <div className="flex w-full gap-4">
           <Avatar>
@@ -100,7 +121,7 @@ const Proposal = ({ dao }: { dao: IDAOs }) => {
           </Avatar>
           <div className="flex flex-col flex-1">
             <div className="flex justify-between">
-              <h3 className="text-base leading-none font-semibold line-clamp-2 leading-relaxed">
+              <h3 className="text-base leading-none font-semibold line-clamp-2">
                 {dao.name}
               </h3>
               {!dao.hasActiveProposals && (
@@ -113,7 +134,7 @@ const Proposal = ({ dao }: { dao: IDAOs }) => {
               )}
             </div>
             <div className="flex justify-between align-center">
-              <p className="text-sm leading-none font-medium line-clamp-3 leading-relaxed text-gray-700 dark:text-gray-400">
+              <p className="text-sm leading-none font-medium line-clamp-3 text-gray-700 dark:text-gray-400">
                 {dao.proposalsCount} proposals
               </p>
               <div className="flex gap-2">
@@ -143,16 +164,16 @@ const Proposal = ({ dao }: { dao: IDAOs }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const DAOsPage = () => {
-  const { data: daos, refetch } = useQuery(daosQueryOptions)
-  console.log({ daos })
+  const { data: daos, refetch } = useQuery(daosQueryOptions);
+  console.log({ daos });
 
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <DAOsHeader />
+      <DaosHeader />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
           Select a DAO to explore
@@ -162,9 +183,11 @@ const DAOsPage = () => {
       {/* <h4 className="text-black dark:text-white text-lg font-semibold mb-2">
         Starred
       </h4> */}
-      {daos && daos.map((dao) => <Proposal dao={dao} key={dao.id} />)}
+      {daos?.length
+        ? daos.map((dao) => <Proposal dao={dao} key={dao.id} />)
+        : null}
     </div>
-  )
-}
+  );
+};
 
-export default DAOsPage
+export default DAOsPage;

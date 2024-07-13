@@ -1,11 +1,11 @@
-import type { User as UserType } from "@supabase/supabase-js"
-import gradientAvatar from "gradient-avatar"
-import { LogOut } from "lucide-react"
-import browser from "webextension-polyfill"
+import type { User as UserType } from "@supabase/supabase-js";
+import gradientAvatar from "gradient-avatar";
+import { LogOut } from "lucide-react";
+import browser from "webextension-polyfill";
 
-import { useStorage } from "@plasmohq/storage/hook"
+import { useStorage } from "@plasmohq/storage/hook";
 
-import { Button } from "./primitives/Button"
+import { Button } from "./primitives/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,15 +13,15 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
-  DropdownMenuTrigger
-} from "./primitives/Dropdown"
+  DropdownMenuTrigger,
+} from "./primitives/Dropdown";
 
 export function ProfileDropdown() {
-  const [user, setUser] = useStorage<UserType>("user")
+  const [user, setUser] = useStorage<UserType>("user");
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger asChild={true}>
         {user ? (
           <img
             alt={"name"}
@@ -31,9 +31,10 @@ export function ProfileDropdown() {
         ) : (
           <Button
             onClick={() => {
-              const optionsURL = browser.runtime.getURL("options.html")
-              window.open(optionsURL, "_blank", "noopener, noreferrer")
-            }}>
+              const optionsUrl = browser.runtime.getURL("options.html");
+              window.open(optionsUrl, "_blank", "noopener, noreferrer");
+            }}
+          >
             Log In
           </Button>
         )}
@@ -45,10 +46,11 @@ export function ProfileDropdown() {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
-              setUser(null)
-              const optionsURL = browser.runtime.getURL("options.html")
-              window.open(optionsURL, "_blank", "noopener, noreferrer")
-            }}>
+              setUser(null);
+              const optionsUrl = browser.runtime.getURL("options.html");
+              window.open(optionsUrl, "_blank", "noopener, noreferrer");
+            }}
+          >
             <LogOut className="mr-2 h-4 w-4" />
             <span>Log out</span>
             <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
@@ -56,5 +58,5 @@ export function ProfileDropdown() {
         </DropdownMenuContent>
       )}
     </DropdownMenu>
-  )
+  );
 }

@@ -1,18 +1,18 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, ChevronsUpDown } from "lucide-react"
-import React, { useState } from "react"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { Button } from "src/components/primitives/Button"
+import { Button } from "src/components/primitives/Button";
 import {
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
-  CommandList
-} from "src/components/primitives/Command"
+  CommandList,
+} from "src/components/primitives/Command";
 import {
   Form,
   FormControl,
@@ -20,40 +20,40 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage
-} from "src/components/primitives/Form"
+  FormMessage,
+} from "src/components/primitives/Form";
 import {
   Popover,
   PopoverContent,
-  PopoverTrigger
-} from "src/components/primitives/Popover"
-import { toast } from "src/hooks/use-toast"
-import { cn } from "src/lib/tailwind"
+  PopoverTrigger,
+} from "src/components/primitives/Popover";
+import { toast } from "src/hooks/use-toast";
+import { cn } from "src/lib/tailwind";
 
-import { Textarea } from "../primitives/Textarea"
+import { Textarea } from "../primitives/Textarea";
 
 const providers = [
   { label: "Tally", value: "tally" },
-  { label: "Custom", value: "custom" }
-] as const
+  { label: "Custom", value: "custom" },
+] as const;
 
 const daos = [
   { label: "Nouns DAO", value: "nouns" },
-  { label: "Arbitrum", value: "arbitrum" }
-]
+  { label: "Arbitrum", value: "arbitrum" },
+];
 
 const FormSchema = z.object({
   provider: z.string().nonempty("Please select a provider."),
   dao: z.string().optional(),
-  customDaoInfo: z.string().optional()
-})
+  customDaoInfo: z.string().optional(),
+});
 
-const DAOOnboardingForm = () => {
+const DaoOnboardingForm = () => {
   const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema)
-  })
-  const [isProviderOpen, setProviderOpen] = useState<boolean>(false)
-  const [isDAOOpen, setDAOOpen] = useState<boolean>(false)
+    resolver: zodResolver(FormSchema),
+  });
+  const [isProviderOpen, setProviderOpen] = useState<boolean>(false);
+  const [isDaoOpen, setDaoOpen] = useState<boolean>(false);
 
   const handleSubmit = (data: z.infer<typeof FormSchema>) => {
     toast({
@@ -62,9 +62,9 @@ const DAOOnboardingForm = () => {
         <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
           <code className="text-white">{JSON.stringify(data, null, 2)}</code>
         </pre>
-      )
-    })
-  }
+      ),
+    });
+  };
 
   return (
     <Form {...form}>
@@ -76,18 +76,19 @@ const DAOOnboardingForm = () => {
             <FormItem className="flex flex-col">
               <FormLabel>Provider</FormLabel>
               <Popover open={isProviderOpen} onOpenChange={setProviderOpen}>
-                <PopoverTrigger asChild>
+                <PopoverTrigger asChild={true}>
                   <FormControl>
                     <Button
                       variant="outline"
                       role="combobox"
                       className={cn(
                         "justify-between",
-                        !field.value && "text-muted-foreground"
-                      )}>
+                        !field.value && "text-muted-foreground",
+                      )}
+                    >
                       {field.value
                         ? providers.find(
-                            (provider) => provider.value === field.value
+                            (provider) => provider.value === field.value,
                           )?.label
                         : "Select provider"}
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -105,16 +106,17 @@ const DAOOnboardingForm = () => {
                             key={provider.value}
                             value={provider.label}
                             onSelect={() => {
-                              form.clearErrors("provider")
-                              form.setValue("provider", provider.value)
-                              setProviderOpen(false)
-                            }}>
+                              form.clearErrors("provider");
+                              form.setValue("provider", provider.value);
+                              setProviderOpen(false);
+                            }}
+                          >
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
                                 provider.value === field.value
                                   ? "opacity-100"
-                                  : "opacity-0"
+                                  : "opacity-0",
                               )}
                             />
                             {provider.label}
@@ -140,16 +142,17 @@ const DAOOnboardingForm = () => {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>DAO</FormLabel>
-                <Popover open={isDAOOpen} onOpenChange={setDAOOpen}>
-                  <PopoverTrigger asChild>
+                <Popover open={isDaoOpen} onOpenChange={setDaoOpen}>
+                  <PopoverTrigger asChild={true}>
                     <FormControl>
                       <Button
                         variant="outline"
                         role="combobox"
                         className={cn(
                           "justify-between",
-                          !field.value && "text-muted-foreground"
-                        )}>
+                          !field.value && "text-muted-foreground",
+                        )}
+                      >
                         {field.value
                           ? daos.find((dao) => dao.value === field.value)?.label
                           : "Select DAO"}
@@ -168,16 +171,17 @@ const DAOOnboardingForm = () => {
                               key={dao.value}
                               value={dao.label}
                               onSelect={() => {
-                                form.clearErrors("dao")
-                                form.setValue("dao", dao.value)
-                                setDAOOpen(false)
-                              }}>
+                                form.clearErrors("dao");
+                                form.setValue("dao", dao.value);
+                                setDaoOpen(false);
+                              }}
+                            >
                               <Check
                                 className={cn(
                                   "mr-2 h-4 w-4",
                                   dao.value === field.value
                                     ? "opacity-100"
-                                    : "opacity-0"
+                                    : "opacity-0",
                                 )}
                               />
                               {dao.label}
@@ -221,7 +225,7 @@ const DAOOnboardingForm = () => {
         <Button type="submit">Submit</Button>
       </form>
     </Form>
-  )
-}
+  );
+};
 
-export default DAOOnboardingForm
+export default DaoOnboardingForm;

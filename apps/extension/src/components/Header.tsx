@@ -1,6 +1,6 @@
-import { useNavigate } from "@tanstack/react-router"
-import { Moon, Settings, Sun } from "lucide-react"
-import React from "react"
+import { useNavigate } from "@tanstack/react-router";
+import { Moon, Settings, Sun } from "lucide-react";
+import React from "react";
 
 import {
   Breadcrumb,
@@ -8,15 +8,15 @@ import {
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
-  BreadcrumbSeparator
-} from "src/components/primitives/Breadcrumb"
-import { useTheme } from "src/context/ThemeContext"
+  BreadcrumbSeparator,
+} from "src/components/primitives/Breadcrumb";
+import { useTheme } from "src/context/ThemeContext";
 
-import { ProfileDropdown } from "./ProfileDropdown"
+import { ProfileDropdown } from "./ProfileDropdown";
 
 const Header = ({ breadcrumbItems }) => {
-  const { isDarkMode, toggleDarkMode } = useTheme()
-  const navigate = useNavigate()
+  const { isDarkMode, toggleDarkMode } = useTheme();
+  const navigate = useNavigate();
 
   return (
     <header className="flex items-center justify-between">
@@ -45,13 +45,14 @@ const Header = ({ breadcrumbItems }) => {
         </button>
         <button
           className="ml-auto p-2"
-          onClick={() => navigate({ to: "/app/settings" })}>
+          onClick={() => navigate({ to: "/app/settings" })}
+        >
           <Settings color={isDarkMode ? "white" : "black"} />
         </button>
         <ProfileDropdown />
       </div>
     </header>
-  )
-}
+  );
+};
 
-export default Header
+export default Header;

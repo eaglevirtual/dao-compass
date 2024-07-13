@@ -1,3 +1,5 @@
+import type { TallyProposal } from "../tally/types";
+
 export interface DAO {
   externalId: string;
   slug: string;
@@ -10,4 +12,5 @@ export interface DAO {
 
 export interface DAOProvider {
   fetchAllDAOs(): Promise<DAO[]>;
+  fetchAllProposals(daoId: string): Promise<TallyProposal[]>;
 }

@@ -1,9 +1,11 @@
-import { useNavigate } from "@tanstack/react-router"
+import { queryOptions } from "@tanstack/react-query"
+import { useNavigate, useParams } from "@tanstack/react-router"
 import { Clock, Star } from "lucide-react"
 import React from "react"
 
 import Header from "src/components/Header"
 import { useTheme } from "src/context/ThemeContext"
+import { BASE_URL } from "src/lib/queryClient"
 
 const DAOProposalsHeader = () => {
   const breadcrumbItems = [{ label: "Home", link: "/app" }, { label: "Nouns DAO" }]
@@ -13,6 +15,10 @@ const DAOProposalsHeader = () => {
 const mockData = `
   Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
 `
+
+interface IProposal {
+
+}
 
 type BadgeProps = {
   text: string
@@ -39,6 +45,7 @@ const CardTag = ({ text, icon, bgColor, textColor, children }: BadgeProps) => {
 const Proposal = () => {
   const { isDarkMode } = useTheme()
   const navigate = useNavigate()
+
   const isFavorite = false
   return (
     <div
@@ -100,7 +107,23 @@ const Proposal = () => {
   )
 }
 
+// const fetchProposals = async () => {
+//   const proposals = await fetch(`${BASE_URL}/api/proposals`).then((res) => res.json())
+//   return proposals
+// }
+
+// export const daosQueryOptions = queryOptions<IProposal[]>({
+//   queryKey: ["proposals"],
+//   queryFn: () => fetchProposals(),
+//   refetchOnMount: true,
+//   staleTime: 1000 * 60
+// })
+
+
 const AppRootPage = () => {
+  const { daoId } = useParams({from: "/app/proposals/$daoId"})
+  console.log({daoId})
+  
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
       <DAOProposalsHeader />

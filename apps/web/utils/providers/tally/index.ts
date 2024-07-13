@@ -1,17 +1,19 @@
 import { delay } from "../../datetime";
-import { daosQuery
-  // , proposalQuery, proposalsQuery 
+import {
+  daosQuery,
+  proposalsQuery,
+  // , proposalQuery, proposalsQuery
 } from "./graphql/queries";
-import { DAO, Organizations, Proposal } from "./types";
+import type { DAO, Organizations, TallyProposal } from "./types";
 
 const GRAPHQL_ENDPOINT = "https://api.tally.xyz/query";
 
-const TALLY_API_KEY = process.env.TALLY_API_KEY;
+const TALLY_API_KEY = process.env.TALLY_API_KEY as string;
 if (!TALLY_API_KEY) {
   throw new Error("TALLY_API_KEY is required.");
 }
 
-export async function fetchDAOsPaginated(cursor?: string, limit: number = 20) {
+export async function fetchDAOsPaginated(cursor?: string, limit = 20) {
   const variables = {
     input: {
       sort: {
@@ -34,7 +36,7 @@ export async function fetchDAOsPaginated(cursor?: string, limit: number = 20) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "api-key": TALLY_API_KEY!,
+        "api-key": TALLY_API_KEY,
       },
       body: JSON.stringify({
         query: daosQuery,
@@ -50,7 +52,7 @@ export async function fetchDAOsPaginated(cursor?: string, limit: number = 20) {
 }
 
 export async function fetchAllTallyDAOs() {
-  let allDAOs: DAO[] = [];
+  let allDaOs: DAO[] = [];
   let cursor: string | undefined = undefined;
   const limit = 20;
 
@@ -61,13 +63,13 @@ export async function fetchAllTallyDAOs() {
       break;
     }
 
-    allDAOs = allDAOs.concat(daos);
+    allDaOs = allDaOs.concat(daos);
     cursor = daoOrganizations?.organizations.pageInfo.lastCursor;
 
     await delay(1000); // Delay the next request by 1 second
   }
 
-  const daos = allDAOs.map((dao) => ({
+  const daos = allDaOs.map((dao) => ({
     id: dao.id,
     slug: dao.slug,
     name: dao.name,
@@ -80,106 +82,81 @@ export async function fetchAllTallyDAOs() {
   return daos;
 }
 
-// export async function fetchGovernanceProposals(
-//   communityId: string,
-//   afterCursor: string | null,
-//   limit: number
-// ) {
-//   const page = { limit };
-//   if (afterCursor) {
-//     (page as any).afterCursor = afterCursor;
-//   }
+interface Page {
+  limit: number;
+  afterCursor?: string;
+}
 
-//   const variables = {
-//     input: {
-//       filters: { organizationId: communityId },
-//       sort: { sortBy: "id", isDescending: true },
-//       page,
-//     },
-//   };
+export async function fetchGovernanceProposals(
+  daoId: string,
+  afterCursor: string | null,
+  limit = 20,
+) {
+  const page: Page = { limit };
+  if (afterCursor) {
+    page.afterCursor = afterCursor;
+  }
 
-//   try {
-//     const response = await fetch(GRAPHQL_ENDPOINT, {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//         Accept: "*/*",
-//         "api-key": TALLY_API_KEY!,
-//         "accept-language": "en-US,en;q=0.9",
-//       },
-//       body: JSON.stringify({
-//         query: proposalsQuery,
-//         variables,
-//       }),
-//     });
+  const variables = {
+    input: {
+      filters: { organizationId: daoId },
+      sort: { sortBy: "id", isDescending: true },
+      page,
+    },
+  };
 
-//     const jsonResponse = await response.json();
-//     return jsonResponse?.data?.proposals || [];
-//   } catch (error) {
-//     console.error("Error fetching data:", error);
-//   }
-// }
+  try {
+    const response = await fetch(GRAPHQL_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "api-key": TALLY_API_KEY,
+        "accept-language": "en-US,en;q=0.9",
+      },
+      body: JSON.stringify({
+        query: proposalsQuery,
+        variables,
+      }),
+    });
 
-// export async function fetchAllProposals(communityId: string) {
-//   let allProposals: Proposal[] = [];
-//   let afterCursor: string | null = null;
-//   const limit = 2;
+    const jsonResponse = await response.json();
+    return jsonResponse?.data?.proposals || [];
+  } catch (error) {
+    console.error("Error fetching proposals:", error);
+  }
+}
 
-//   // while (true) {
-//     console.log("fetching proposals");
-//     const response: any = await fetchGovernanceProposals(
-//       communityId,
-//       afterCursor,
-//       limit
-//     );
-//     const proposals: Proposal[] = response.nodes;
-//     const pageInfo = response.pageInfo;
+export async function fetchAllTallyProposals(communityId: string) {
+  let allProposals: TallyProposal[] = [];
+  let afterCursor: string | null = null;
+  const limit = 20;
 
-//     // if (proposals.length === 0) {
-//     //   break;
-//     // }
+  let count = 0;
+  while (true) {
+    if (count >= 8) {
+      break;
+    }
 
-//     allProposals = allProposals.concat(proposals);
-//     afterCursor = pageInfo.lastCursor;
+    const response = await fetchGovernanceProposals(
+      communityId,
+      afterCursor,
+      limit,
+    );
+    const proposals: TallyProposal[] = response.nodes;
+    const pageInfo = response.pageInfo;
 
-//     // await delay(1000); // Delay the next request by 1 second
-//   // }
+    if (proposals?.length === 0) {
+      break;
+    }
 
-//   return allProposals;
-// }
+    allProposals = allProposals.concat(proposals);
+    afterCursor = pageInfo.lastCursor;
 
-export async function fetchGovernanceProposal(id: string) {
-  // if (!id) {
-  //   return undefined;
-  // }
+    await delay(1000); // Delay the next request by 1 second
 
-  // const variables = {
-  //   proposalId: id,
-  //   governanceId: "eip155:1:0x6f3E6272A167e8AcCb32072d08E0957F9c79223d",
-  // };
+    count++;
+  }
 
-  // try {
-  //   const response = await fetch(GRAPHQL_ENDPOINT, {
-  //     method: "POST",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       Accept: "application/json",
-  //       "api-key": TALLY_API_KEY!,
-  //     },
-  //     body: JSON.stringify({
-  //       query: proposalQuery,
-  //       variables,
-  //     }),
-  //   });
-
-  //   if (!response.ok) {
-  //     console.error("Error fetching proposal:", response.statusText);
-  //     return undefined;
-  //   }
-
-  //   const jsonResponse = await response.json();
-  //   return jsonResponse?.data?.proposal as Proposal;
-  // } catch (error) {
-  //   console.error("Error fetching data:", error);
-  // }
+  return allProposals;
 }
