@@ -134,13 +134,13 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
 };
 
 const fetchProposals = async (daoId: string) => {
-  const proposals = await fetch(
-    `${BASE_URL}/api/proposals?daoId=${daoId}`,
-  ).then((res) => res.json());
+  const proposals = await fetch(`${BASE_URL}/api/daos/${daoId}/proposals`).then(
+    (res) => res.json(),
+  );
   return proposals;
 };
 
-interface IProposal {
+export interface IProposal {
   id: string;
   daoId: string;
   externalId: string;
@@ -158,7 +158,7 @@ const proposalsQueryOptions = (daoId: string) =>
   });
 
 const AppRootPage = () => {
-  const { daoId } = useParams({ from: "/app/proposals/$daoId" });
+  const { daoId } = useParams({ from: "/app/daos/$daoId/proposals" });
   const { data: proposals, refetch } = useQuery(proposalsQueryOptions(daoId));
   console.log({ proposals });
 

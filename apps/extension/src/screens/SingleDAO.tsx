@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
 import {
   ArrowRight,
   ChevronDown,
@@ -15,11 +16,13 @@ import {
   TabsList,
   TabsTrigger,
 } from "src/components/primitives/TabsList";
+import { BASE_URL } from "src/lib/queryClient";
+import type { IProposal } from "./DAOProposals";
 
-const singleDaoHeader = () => {
+const SingleDaoHeader = ({ daoId }: { daoId: string }) => {
   const breadcrumbItems = [
     { label: "Home", link: "/app" },
-    { label: "Nouns DAO", link: "/app/proposals" },
+    { label: "Nouns DAO", link: `/app/daos/${daoId}/proposals` },
     { label: "#100" },
   ];
   return <Header breadcrumbItems={breadcrumbItems} />;
@@ -40,6 +43,7 @@ const CollapsibleDescription = () => {
       {displayedData}
       <div className="flex justify-center mt-2">
         <button
+          type="button"
           onClick={toggleShowAll}
           className="text-blue dark:text-white py-2 px-6 transition"
         >
@@ -181,15 +185,46 @@ const AnalysisTabContent = () => {
   );
 };
 
+const fetchProposal = async (id: string) => {
+  const proposal = await fetch(`${BASE_URL}/api/proposals?id=${id}`).then(
+    (res) => res.json(),
+  );
+  console.log({ proposal });
+  return proposal;
+};
+
+const proposalQueryOptions = (id: string) =>
+  queryOptions<IProposal>({
+    queryKey: ["proposals", id],
+    queryFn: () => fetchProposal(id),
+    refetchOnMount: true,
+    staleTime: 1000 * 60,
+  });
+
 const DAOPage = () => {
+  const { id } = useParams({ from: "/app/proposals/$id" });
+  const {
+    data: proposal,
+    refetch,
+    isFetched,
+  } = useQuery(proposalQueryOptions(id));
+  console.log({ id, proposal });
+  const isActive = isFetched ? new Date(proposal.endsAt) > new Date() : false;
+
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <singleDaoHeader />
+      <SingleDaoHeader daoId={proposal?.daoId} />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
           Make Nouns visible from space
         </h3>
-        <Badge className="my-2">In Progress</Badge>
+        {isFetched ? (
+          isActive ? (
+            <Badge className="my-2">In Progress</Badge>
+          ) : (
+            <Badge className="my-2">Ended</Badge>
+          )
+        ) : null}
       </div>
 
       <Tabs defaultValue="overview" className="w-[400px]">
@@ -210,9 +245,6 @@ const DAOPage = () => {
           <CollapsibleDescription />
         </TabsContent>
       </Tabs>
-      <Link to="/about" className="text-sm text-blue-600 hover:underline">
-        Check out who's building this
-      </Link>
     </div>
   );
 };

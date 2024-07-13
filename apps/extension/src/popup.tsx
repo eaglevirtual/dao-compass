@@ -74,7 +74,7 @@ const appRoutes = [
     // loader: ({ context }) => context.queryClient.prefetchQuery(daosQueryOptions)
   }),
   createRoute({
-    path: "proposals/$daoId",
+    path: "daos/$daoId/proposals",
     component: daoProposalsPage,
     getParentRoute: () => appRootRoute,
     // loader: ({ context }) =>

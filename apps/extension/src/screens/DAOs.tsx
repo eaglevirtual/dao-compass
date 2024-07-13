@@ -11,6 +11,7 @@ import {
 import { useTheme } from "src/context/ThemeContext";
 import { BASE_URL } from "src/lib/queryClient";
 
+import type { IProposal } from "./DAOProposals";
 import { CircleNumber } from "./SingleDAO";
 
 interface Idao {
@@ -22,8 +23,11 @@ interface Idao {
   hasActiveProposals: boolean;
   logo: string;
   platform: string;
-  metadata: any;
-  proposals: any[];
+  metadata: {
+    chainIds: string[];
+    governorIds: string[];
+  };
+  proposals: IProposal[];
 }
 
 const fetchDaOs = async () => {
@@ -94,7 +98,7 @@ const Proposal = ({ dao }: { dao: Idao }) => {
 
   const handleNavigation = () => {
     navigate({
-      to: "/app/proposals/$daoId",
+      to: "/app/daos/$daoId/proposals",
       params: { daoId: dao.id },
     });
   };

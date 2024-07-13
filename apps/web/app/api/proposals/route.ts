@@ -6,26 +6,23 @@ import { type NextRequest, NextResponse } from "next/server";
  */
 export async function GET(req: NextRequest) {
   const url = req.nextUrl;
-  const daoId = url.searchParams.get("daoId");
+  const id = url.searchParams.get("id");
 
-  if (!daoId) {
+  if (!id) {
     return NextResponse.json({ error: "Invalid DAO ID" }, { status: 400 });
   }
 
   try {
-    const daos = await prisma.proposal.findMany({
+    const proposal = await prisma.proposal.findUnique({
       where: {
-        daoId,
-      },
-      orderBy: {
-        endsAt: "desc",
+        id,
       },
     });
-    return NextResponse.json(daos, { status: 200 });
+    return NextResponse.json(proposal, { status: 200 });
   } catch (error) {
-    console.error("Error fetching DAOs:", error);
+    console.error("Error fetching proposal:", error);
     return NextResponse.json(
-      { error: "Failed to fetch DAOs" },
+      { error: "Failed to fetch proposal" },
       { status: 500 },
     );
   }
