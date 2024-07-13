@@ -79,7 +79,7 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
                 bgColor="bg-purple-500"
                 textColor="text-white"
               />
-              <div className="flex gap-2">
+              <div className="flex gap-2 bg-r">
                 {isActive ? (
                   <CardTag
                     text="Ending Soon"
@@ -87,7 +87,14 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
                     bgColor="bg-greenTag/60"
                     textColor="text-green"
                   />
-                ) : null}
+                ) : (
+                  <CardTag
+                    text="Ended"
+                    icon={<Clock size={16} />}
+                    bgColor="bg-red-500"
+                    textColor="text-green"
+                  />
+                )}
                 <Star
                   size={20}
                   fill={
