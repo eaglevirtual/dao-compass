@@ -13,9 +13,96 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "all": true,
+      "complexity": {
+        "noVoid": "off"
+      },
+      "style": {
+        "noNamespaceImport": "off",
+        "useNamingConvention": {
+          "level": "warn",
+          "options": {
+            "strictCase": false,
+            "enumMemberCase": "CONSTANT_CASE"
+          }
+        }
+      }
     }
   },
+  "overrides": [
+    // Allow node.js modules only in the server-side
+    {
+      "include": [
+        "src/app/**/api/**/*.{js,ts}",
+        "*.mjs",
+        "src/utils/server/**/*.{js,ts}"
+      ],
+      "ignore": [
+        "src/app/**/api/**/types.{js,ts}",
+        "src/app/**/api/**/query.{js,ts}"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+
+    // Some React components must be exported as default for Next.js
+    {
+      "include": [
+        "*.mjs",
+        "src/app/**/page.tsx",
+        "src/app/**/layout.tsx",
+        "src/app/**/loading.tsx",
+        "src/app/**/error.tsx",
+        "src/app/global-error.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+
+    // Disable naming convention linting for selected files
+    {
+      "include": [
+        "src/utils/env.ts",
+        "tailwind.config.mjs",
+        "src/paraglide/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": "off"
+          }
+        }
+      }
+    },
+
+    // Allow unused imports in Paraglide messages
+    {
+      "include": ["src/paraglide/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
+          },
+          "style": {
+            "noUnusedTemplateLiteral": "off"
+          },
+          "correctness": {
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    }
+  ],
   "vcs": {
     "enabled": true,
     "clientKind": "git",
