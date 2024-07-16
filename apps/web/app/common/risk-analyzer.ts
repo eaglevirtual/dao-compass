@@ -9,7 +9,9 @@ export enum ScamType {
 
 // Utility to decode function data from calldata and signature
 export function decodeFunctionData(signature: string, data: string) {
-  if (!signature || !data) return null;
+  if (!signature || !data) {
+    return null;
+  }
 
   // Check if the signature is correctly formatted with parentheses
   const lastParenthesisIndex = signature.lastIndexOf(")");

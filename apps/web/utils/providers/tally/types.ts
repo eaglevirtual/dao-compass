@@ -60,9 +60,11 @@ type Token = {
   decimals: number;
 };
 
+export type Address = `0x${string}`;
+
 type Proposer = {
   name: string;
-  address: `0x${string}`;
+  address: Address;
   picture: string | null;
 };
 
@@ -108,6 +110,146 @@ enum TallyProposalStatus {
   ACTIVE = "active",
   PENDING = "pending",
   CLOSED = "closed",
+}
+
+export interface GetAddressSecurityOverviewResponse {
+  code: number;
+  result: {
+    cybercrime: "0" | "1";
+    money_laundering: "0" | "1";
+    financial_crime: "0" | "1";
+    darkweb_transactions: "0" | "1";
+    phishing_activities: "0" | "1";
+    fake_kyc: "0" | "1";
+    blacklist_doubt: "0" | "1";
+    stealing_attack: "0" | "1";
+    blackmail_activities: "0" | "1";
+    sanctioned: "0" | "1";
+    malicious_mining_activities: "0" | "1";
+    honeypot_related_address: "0" | "1";
+  };
+}
+
+export interface GetNftSecurityResponse {
+  code: number;
+  message: string;
+  result: {
+    average_price_24h: number;
+    create_block_number: number;
+    creator_address: string;
+    discord_url: string;
+    github_url: string;
+    highest_price: number;
+    lowest_price_24h: number;
+    malicious_nft_contract: number;
+    medium_url: string;
+    metadata_frozen: number;
+    nft_description: string;
+    nft_erc: string;
+    nft_items: number;
+    nft_name: string;
+    nft_open_source: number;
+    nft_owner_number: number;
+    nft_proxy: number;
+    nft_symbol: string;
+    nft_verified: number;
+    oversupply_minting: number;
+    privileged_burn: {
+      owner_address: string;
+      owner_type: string;
+      value: number;
+    };
+    privileged_minting: {
+      owner_address: string;
+      owner_type: string;
+      value: number;
+    };
+    red_check_mark: number;
+    restricted_approval: number;
+    sales_24h: number;
+    same_nfts: {
+      create_block_number: number;
+      nft_address: string;
+      nft_name: string;
+      nft_owner_number: number;
+      nft_symbol: string;
+    }[];
+    self_destruct: {
+      owner_address: string;
+      owner_type: string;
+      value: number;
+    };
+    telegram_url: string;
+    token_id: string;
+    token_owner: string;
+    total_volume: number;
+    traded_volume_24h: number;
+    transfer_without_approval: {
+      owner_address: string;
+      owner_type: string;
+      value: number;
+    };
+    trust_list: number;
+    twitter_url: string;
+    website_url: string;
+  };
+}
+
+export interface Warning {
+  address: Address;
+  isContract: boolean;
+  isVerified: boolean;
+  isProxy: boolean;
+  isNftContract: boolean;
+  nftRiskAnalysis?: {
+    creator: ScamProfile | undefined;
+    maliciousNftContract: boolean;
+    nftOpenSource: boolean;
+    nftProxy: boolean;
+    nftVerified: boolean;
+    selfDestruct: boolean;
+  };
+}
+
+export enum ScamType {
+  Proposer = "Proposer",
+  Token_Creator = "Token_Creator",
+  Target = "Target",
+  Calldata = "Calldata",
+}
+
+type AddressSecurityOverview = {
+  cyberCrime: boolean;
+  moneyLaundering: boolean;
+  financialCrime: boolean;
+  darkwebTransactions: boolean;
+  phishingActivities: boolean;
+  fakeKyc: boolean;
+  blacklist: boolean;
+  stealingAttack: boolean;
+  blackmailActivities: boolean;
+  sanctioned: boolean;
+  maliciousMiningActivities: boolean;
+  honeypot: boolean;
+};
+
+type MetamorphicAnalysis = {
+  isCodeHashChanged: boolean;
+  hasMetamorphicCode: boolean;
+  isContainsSelfdestruct: boolean;
+  isContainsDelegateCall: boolean;
+  isDeployerByContract: boolean;
+  isContainsCreate2: boolean;
+};
+
+export interface ScamProfile {
+  address: Address;
+  isSanctioned: boolean;
+  isScam: boolean;
+  isUnderHopProtocolBlocklist: boolean;
+  addressSecurityOverview: AddressSecurityOverview;
+  type: keyof typeof ScamType;
+  metamorphicAnalysis?: MetamorphicAnalysis;
 }
 
 // Tally proposal :
@@ -177,6 +319,9 @@ export type TallyProposal = {
   };
   block: {
     timestamp: string;
+  };
+  proposer: {
+    address: string;
   };
   governor: {
     id: string;

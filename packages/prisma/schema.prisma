@@ -38,14 +38,15 @@ model DAO {
 // TODO: Look through below schemas
 
 model Proposal {
-  id         String   @id @default(cuid())
-  externalId String   @unique
-  dao        DAO      @relation(fields: [daoId], references: [id])
-  daoId      String
-  endsAt     DateTime
-  actions    Action[]
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id              String   @id @default(cuid())
+  externalId      String   @unique
+  dao             DAO      @relation(fields: [daoId], references: [id])
+  daoId           String
+  proposerAddress String
+  endsAt          DateTime
+  actions         Action[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([daoId])
   @@index([externalId])

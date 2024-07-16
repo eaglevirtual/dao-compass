@@ -116,6 +116,7 @@ async function upsertProposals(daoInDb: DAO, proposals: TallyProposal[]) {
       create: {
         externalId: proposal.id,
         daoId: daoInDb.id,
+        proposerAddress: proposal?.proposer?.address,
         endsAt: new Date(proposal?.start?.timestamp),
         actions: {
           create: createActionsPayload,

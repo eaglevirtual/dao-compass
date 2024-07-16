@@ -53,6 +53,9 @@ query GovernanceProposals($input: ProposalsInput!) {
             timestamp
           }
         }
+        proposer {
+          address
+        }
         governor {
           id
           quorum
