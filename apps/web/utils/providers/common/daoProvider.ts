@@ -12,5 +12,12 @@ export interface DAO {
 
 export interface DAOProvider {
   fetchAllDAOs(): Promise<DAO[]>;
-  fetchAllProposals(daoId: string): Promise<TallyProposal[]>;
+  fetchAllProposals(
+    daoId: string,
+    afterCursor?: string,
+    limit?: number,
+  ): Promise<{
+    proposals: TallyProposal[];
+    cursor?: string;
+  }>;
 }

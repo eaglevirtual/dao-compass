@@ -1,9 +1,5 @@
 import { delay } from "../../datetime";
-import {
-  daosQuery,
-  proposalsQuery,
-  // , proposalQuery, proposalsQuery
-} from "./graphql/queries";
+import { daosQuery, proposalsQuery } from "./graphql/queries";
 import type { DAO, Organizations, TallyProposal } from "./types";
 
 const GRAPHQL_ENDPOINT = "https://api.tally.xyz/query";
@@ -89,10 +85,11 @@ interface Page {
 
 export async function fetchGovernanceProposals(
   daoId: string,
-  afterCursor: string | null,
+  afterCursor?: string,
   limit = 20,
 ) {
   const page: Page = { limit };
+  console.log({ afterCursor });
   if (afterCursor) {
     page.afterCursor = afterCursor;
   }
@@ -104,6 +101,13 @@ export async function fetchGovernanceProposals(
       page,
     },
   };
+
+  // console.log({
+  //   organizationId: JSON.stringify({
+  //     query: proposalsQuery,
+  //     variables,
+  //   }),
+  // });
 
   try {
     const response = await fetch(GRAPHQL_ENDPOINT, {
@@ -121,42 +125,30 @@ export async function fetchGovernanceProposals(
     });
 
     const jsonResponse = await response.json();
+    console.log({ jsonResponse: jsonResponse?.errors });
     return jsonResponse?.data?.proposals || [];
   } catch (error) {
     console.error("Error fetching proposals:", error);
   }
 }
 
-export async function fetchAllTallyProposals(communityId: string) {
-  let allProposals: TallyProposal[] = [];
-  let afterCursor: string | null = null;
-  const limit = 20;
+export async function fetchAllTallyProposals(
+  communityId: string,
+  afterCursor?: string,
+  limit = 20,
+) {
+  const response = await fetchGovernanceProposals(
+    communityId,
+    afterCursor,
+    limit,
+  );
+  const proposals: TallyProposal[] = response.nodes;
+  const pageInfo = response.pageInfo;
 
-  let count = 0;
-  while (true) {
-    if (count >= 2) {
-      break;
-    }
+  // return allProposals;
 
-    const response = await fetchGovernanceProposals(
-      communityId,
-      afterCursor,
-      limit,
-    );
-    const proposals: TallyProposal[] = response.nodes;
-    const pageInfo = response.pageInfo;
-
-    if (proposals?.length === 0) {
-      break;
-    }
-
-    allProposals = allProposals.concat(proposals);
-    afterCursor = pageInfo.lastCursor;
-
-    await delay(1000); // Delay the next request by 1 second
-
-    count++;
-  }
-
-  return allProposals;
+  return {
+    proposals,
+    cursor: pageInfo?.lastCursor,
+  };
 }

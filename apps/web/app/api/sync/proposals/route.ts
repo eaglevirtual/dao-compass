@@ -7,11 +7,17 @@ import {
   type TallyProposal,
   TrxType,
 } from "@/utils/providers/tally/types";
+import qstash from "@/utils/qstash";
+// import redis from "@/utils/redis/client";
 import { serializeArg } from "@/utils/serializer";
+import { verifySignatureAppRouter } from "@upstash/qstash/nextjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-export const maxDuration = 300;
+const BASE_URL = process.env.BASE_URL as string;
+if (!BASE_URL) {
+  throw new Error("BASE_URL is required.");
+}
 
 const providerNames = Object.keys(providers) as ProviderName[];
 
@@ -20,22 +26,33 @@ const postBodySchema = z.object({
   provider: z
     .string()
     .refine((val) => providerNames.includes(val), "Invalid provider"),
+  cursor: z.string().optional(),
 });
 
-/**
- * Sync DAO proposals from a DAO
- */
+const BATCH_SIZE = 20;
+
 async function fetchProviderDaoProposals(
   providerName: ProviderName,
   daoId: string,
-): Promise<{ proposals?: TallyProposal[]; error?: string; status?: number }> {
+  cursor?: string,
+): Promise<{
+  proposals?: TallyProposal[];
+  error?: string;
+  status?: number;
+  nextCursor?: string;
+}> {
   const provider = getProvider(providerName);
   if (!provider) {
     return { error: "Invalid provider", status: 400 };
   }
   try {
-    const proposals = await provider.fetchAllProposals(daoId);
-    return { proposals };
+    const { proposals, cursor: nextCursor } = await provider.fetchAllProposals(
+      daoId,
+      cursor,
+      BATCH_SIZE,
+    );
+    console.log({ daoId, proposals });
+    return { proposals, nextCursor };
   } catch (error) {
     return { error: "Failed to fetch proposals from provider", status: 500 };
   }
@@ -128,15 +145,11 @@ async function upsertProposals(daoInDb: DAO, proposals: TallyProposal[]) {
   await prisma.$transaction(transactions);
 }
 
-export async function POST(req: Request) {
-  const { data, error } = await parseRequestBody(req, postBodySchema);
-
-  if (error || !data) {
-    return NextResponse.json({ error }, { status: 400 });
-  }
-
-  const { daoId, provider } = data;
-
+async function processProposalsBatch(
+  provider: ProviderName,
+  daoId: string,
+  cursor?: string,
+) {
   const daoInDb = await prisma.dAO.findUnique({
     where: {
       id: daoId,
@@ -144,28 +157,55 @@ export async function POST(req: Request) {
   });
 
   if (!daoInDb) {
-    return NextResponse.json({ error: "Invalid DAO" }, { status: 400 });
+    return { error: "Invalid DAO", status: 400 };
   }
+  console.log({ daoInDb });
+
+  const { proposals, error, status, nextCursor } =
+    await fetchProviderDaoProposals(provider, daoInDb.externalId, cursor);
+  if (error || !proposals) {
+    return { error, status };
+  }
+
+  await upsertProposals(daoInDb, proposals);
+
+  if (proposals.length === BATCH_SIZE && nextCursor) {
+    await qstash.publishJSON({
+      url: `${BASE_URL}/api/sync/proposals`,
+      body: { daoId, provider, cursor: nextCursor },
+      // delay: 2, // Delay the next request by 2 seconds to avoid rate limiting, in case
+    });
+  }
+
+  return { message: "Proposals synced successfully" };
+}
+
+export async function handler(req: Request) {
+  const { data, error } = await parseRequestBody(req, postBodySchema);
+
+  if (error || !data) {
+    return NextResponse.json({ error }, { status: 400 });
+  }
+
+  const { daoId, provider, cursor } = data;
 
   const {
-    proposals,
-    error: fetchedProposalsError,
-    status: fetchedProposalsStatus,
-  } = await fetchProviderDaoProposals(provider, daoInDb.externalId);
+    message,
+    error: processError,
+    status,
+  } = await processProposalsBatch(provider, daoId, cursor);
 
-  if (fetchedProposalsError) {
-    return NextResponse.json(
-      { error: fetchedProposalsError },
-      { status: fetchedProposalsStatus },
-    );
+  if (processError) {
+    return NextResponse.json({ error: processError }, { status });
   }
 
-  if (proposals) {
-    await upsertProposals(daoInDb, proposals);
-  }
-
-  return NextResponse.json(
-    { message: "Proposals synced successfully" },
-    { status: 200 },
-  );
+  return NextResponse.json({ message }, { status: 200 });
 }
+
+export const POST = verifySignatureAppRouter(handler);
+
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};

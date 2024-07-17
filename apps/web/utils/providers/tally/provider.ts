@@ -19,7 +19,7 @@ export class TallyProvider implements DAOProvider {
     }));
     return daos;
   }
-  async fetchAllProposals(daoId: string) {
-    return await fetchAllTallyProposals(daoId);
+  async fetchAllProposals(daoId: string, afterCursor?: string, limit?: number) {
+    return await fetchAllTallyProposals(daoId, afterCursor, limit);
   }
 }
