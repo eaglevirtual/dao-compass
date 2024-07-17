@@ -3,7 +3,7 @@ import { TallyProvider } from "./tally/provider";
 
 export const providers: Record<string, DAOProvider> = {
   TALLY: new TallyProvider(),
-  // TODO: Add other providers here
+  // TODO: Add other providers here - Example: Governer, Snapshot (low priority as it's offchain), etc.
 };
 
 export type ProviderName = keyof typeof providers;

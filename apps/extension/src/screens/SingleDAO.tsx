@@ -17,7 +17,7 @@ import {
   TabsTrigger,
 } from "src/components/primitives/TabsList";
 import { BASE_URL } from "src/lib/queryClient";
-import type { IProposal } from "./DAOProposals";
+import type { IProposal, IProposalAnalysis } from "./DAOProposals";
 
 const SingleDaoHeader = ({ daoId }: { daoId: string }) => {
   const breadcrumbItems = [
@@ -175,7 +175,8 @@ const AnomalousParameters = () => {
   );
 };
 
-const AnalysisTabContent = () => {
+const AnalysisTabContent = ({ analysis }: { analysis: IProposalAnalysis }) => {
+  console.log({ analysis });
   return (
     <>
       <OverallRisk />
@@ -193,10 +194,30 @@ const fetchProposal = async (id: string) => {
   return proposal;
 };
 
+const fetchProposalAnalysis = async (id: string) => {
+  const proposal = await fetch(`${BASE_URL}/api/analysis/${id}`).then((res) =>
+    res.json(),
+  );
+  console.log({ proposal });
+  return {
+    scams: proposal?.scams,
+    warnings: proposal?.warnings,
+    outliers: proposal?.outliers,
+  };
+};
+
 const proposalQueryOptions = (id: string) =>
   queryOptions<IProposal>({
     queryKey: ["proposals", id],
     queryFn: () => fetchProposal(id),
+    refetchOnMount: true,
+    staleTime: 1000 * 60,
+  });
+
+const proposalAnalysisOptions = (id: string) =>
+  queryOptions<IProposalAnalysis>({
+    queryKey: ["proposals", id, "analysis"],
+    queryFn: () => fetchProposalAnalysis(id),
     refetchOnMount: true,
     staleTime: 1000 * 60,
   });
@@ -208,6 +229,12 @@ const DAOPage = () => {
     refetch,
     isFetched,
   } = useQuery(proposalQueryOptions(id));
+  const {
+    data: analysis,
+    refetch: refetchAnalysis,
+    isFetched: isAnalysisFetched,
+  } = useQuery(proposalAnalysisOptions(id));
+
   console.log({ id, proposal });
   const isActive = isFetched ? new Date(proposal.endsAt) > new Date() : false;
 
@@ -238,7 +265,7 @@ const DAOPage = () => {
           <OverviewTabContent />
         </TabsContent>
         <TabsContent value="analysis">
-          <AnalysisTabContent />
+          <AnalysisTabContent analysis={analysis} />
         </TabsContent>
         <TabsContent value="actions">Actions content here</TabsContent>
         <TabsContent value="description">

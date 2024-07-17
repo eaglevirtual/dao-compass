@@ -149,6 +149,12 @@ export interface IProposal {
   updatedAt: string;
 }
 
+export interface IProposalAnalysis {
+  scams: string[];
+  warnings: string[];
+  outliers: string[];
+}
+
 const proposalsQueryOptions = (daoId: string) =>
   queryOptions<IProposal[]>({
     queryKey: ["proposals", daoId],
