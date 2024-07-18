@@ -1,4 +1,4 @@
-import prisma from "@/utils/prisma/client";
+import prisma, { ProposalStatus } from "@/utils/prisma/client";
 import type { Action } from "../types";
 // import FunctionArgumentsModel, { type ArgumentEntry } from "../../db";
 
@@ -192,8 +192,16 @@ export function detectOutliers(
 
 async function getArgumentsByFunctionSignature(functionSignature: string) {
   try {
+    // Fetch all executed function calls with the given function signature
     const functionCalls = await prisma.functionCall.findMany({
-      where: { functionSignature: functionSignature },
+      where: {
+        functionSignature: functionSignature,
+        action: {
+          proposal: {
+            status: ProposalStatus.EXECUTED,
+          },
+        },
+      },
       include: {
         arguments: true,
       },

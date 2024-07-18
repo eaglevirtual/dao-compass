@@ -19,6 +19,16 @@ enum TransactionType {
   CONTRACT
 }
 
+enum ProposalStatus {
+  ACTIVE
+  PENDING
+  CLOSED
+  DEFEATED
+  EXECUTED
+  CANCELED
+  QUEUED
+}
+
 model DAO {
   id             String      @id @default(cuid())
   externalId     String /// daoId
@@ -38,15 +48,18 @@ model DAO {
 // TODO: Look through below schemas
 
 model Proposal {
-  id              String   @id @default(cuid())
-  externalId      String   @unique
-  dao             DAO      @relation(fields: [daoId], references: [id])
+  id              String         @id @default(cuid())
+  externalId      String         @unique
+  dao             DAO            @relation(fields: [daoId], references: [id])
   daoId           String
+  status          ProposalStatus
   proposerAddress String
+  title           String
+  description     String
   endsAt          DateTime
   actions         Action[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   @@index([daoId])
   @@index([externalId])

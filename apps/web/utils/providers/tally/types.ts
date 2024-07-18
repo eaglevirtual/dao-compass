@@ -110,6 +110,9 @@ enum TallyProposalStatus {
   ACTIVE = "active",
   PENDING = "pending",
   CLOSED = "closed",
+  DEFEATED = "defeated",
+  EXECUTED = "executed",
+  CANCELED = "canceled",
 }
 
 export interface GetAddressSecurityOverviewResponse {

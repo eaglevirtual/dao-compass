@@ -1,6 +1,11 @@
 import { parseRequestBody } from "@/app/common/requests";
 import { decodeFunctionData } from "@/app/common/risk-analyzer";
-import prisma, { type DAO, type Prisma } from "@/utils/prisma/client";
+// import { getFilePath, uploadFile } from "@/utils/backblaze";
+import prisma, {
+  type ProposalStatus,
+  type DAO,
+  type Prisma,
+} from "@/utils/prisma/client";
 import { type ProviderName, getProvider, providers } from "@/utils/providers";
 import {
   type ExecutableCall,
@@ -51,7 +56,7 @@ async function fetchProviderDaoProposals(
       cursor,
       BATCH_SIZE,
     );
-    console.log({ daoId, proposals });
+
     return { proposals, nextCursor };
   } catch (error) {
     return { error: "Failed to fetch proposals from provider", status: 500 };
@@ -113,12 +118,39 @@ function createActionsFromCalls(
   });
 }
 
+function extractProposalMetadata(proposal: TallyProposal) {
+  const metadataDescription = proposal.metadata.description;
+  const [title, ...descriptionParts] = metadataDescription.split("\n\n");
+
+  const description = descriptionParts.join("\n\n");
+
+  return { title, description };
+}
+
+// TODO: upload and return url to description
+// async function uploadDescriptionToB2(description: string): Promise<string> {
+//   const bucket = process.env.B2_BUCKET_NAME as string;
+//   const key = `descriptions/${uuidv4()}.txt`;
+//   const mime = "text/plain";
+
+//   await uploadFile(bucket, key, description, mime);
+
+//   return getFilePath(key, bucket);
+// }
+
 async function upsertProposals(daoInDb: DAO, proposals: TallyProposal[]) {
   if (!daoInDb) {
     return;
   }
 
   const transactions = proposals.map((proposal) => {
+    // extract title and description from proposal
+    const { title, description } = extractProposalMetadata(proposal);
+    // Upload the description to B2 and get the URL
+    // const descriptionUrl = await uploadDescriptionToB2(description);
+
+    // upsert proposal
+
     const createActionsPayload: Prisma.ActionCreateWithoutProposalInput[] =
       createActionsFromCalls(proposal.executableCalls, proposal.id);
 
@@ -133,6 +165,9 @@ async function upsertProposals(daoInDb: DAO, proposals: TallyProposal[]) {
       create: {
         externalId: proposal.id,
         daoId: daoInDb.id,
+        title,
+        description,
+        status: proposal.status?.toUpperCase() as ProposalStatus,
         proposerAddress: proposal?.proposer?.address,
         endsAt: new Date(proposal?.start?.timestamp),
         actions: {

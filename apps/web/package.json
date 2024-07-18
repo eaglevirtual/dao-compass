@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.373.0",
     "@dc/prisma": "workspace:*",
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
@@ -22,8 +23,10 @@
     "postcss": "8.4.33",
     "react": "18.2.0",
     "react-dom": "18.2.0",
+    "react-markdown": "^9.0.1",
     "tailwindcss": "3.4.1",
     "typescript": "5.3.3",
+    "uuid": "^10.0.0",
     "viem": "^1.19.8",
     "zod": "^3.23.8"
   },
@@ -31,6 +34,7 @@
     "@types/node": "20.11.5",
     "@types/react": "18.2.48",
     "@types/react-dom": "18.2.18",
+    "@types/uuid": "^10.0.0",
     "encoding": "^0.1.13"
   }
 }

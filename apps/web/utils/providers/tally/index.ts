@@ -125,7 +125,7 @@ export async function fetchGovernanceProposals(
     });
 
     const jsonResponse = await response.json();
-    console.log({ jsonResponse: jsonResponse?.errors });
+
     return jsonResponse?.data?.proposals || [];
   } catch (error) {
     console.error("Error fetching proposals:", error);
@@ -144,8 +144,6 @@ export async function fetchAllTallyProposals(
   );
   const proposals: TallyProposal[] = response.nodes;
   const pageInfo = response.pageInfo;
-
-  // return allProposals;
 
   return {
     proposals,
