@@ -2,6 +2,9 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
 import type React from "react";
+import { useMemo } from "react";
+// TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
+import ReactMarkdown from "../react-markdown.min.js";
 
 import Header from "src/components/Header";
 import { useTheme } from "src/context/ThemeContext";
@@ -14,10 +17,6 @@ const DaoProposalsHeader = () => {
   ];
   return <Header breadcrumbItems={breadcrumbItems} />;
 };
-
-const mockData = `
-  Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
-`;
 
 type BadgeProps = {
   text: string;
@@ -64,6 +63,33 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
 
   const isActive = new Date(proposal.endsAt) > new Date();
 
+  const compactDescription = useMemo(() => {
+    const description = proposal?.description;
+    if (!description) {
+      return "";
+    }
+
+    // Extract image URL if it exists
+    const imageMatch = description.match(/!\[.*\]\((.*)\)/);
+    const imageUrl = imageMatch ? imageMatch[1] : null;
+
+    const splits = description.split("\n\n");
+    let compactText = splits.slice(0, 1)?.join("\n");
+
+    // if the first paragraph is less than 10 characters, use the second paragraph
+    if (compactText.length < 10 && splits.length > 1) {
+      compactText = splits.slice(1, 2)?.join("\n");
+    }
+
+    // Remove the image markdown from the compactText if it exists - else it might duplicate the image
+    if (imageUrl) {
+      compactText = compactText.replace(/!\[.*\]\(.*\)/, "").trim();
+      return `![Image](${imageUrl})\n\n${compactText}`;
+    }
+
+    return compactText;
+  }, [proposal?.description]);
+
   return (
     <div
       className="mb-3 cursor-pointer"
@@ -72,7 +98,7 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
     >
       <div className="flex items-center space-x-4 rounded-md p-4 dark:bg-gray-700 bg-gray-300 dark:text-gray-200 text-gray-900">
         <div className="flex justify-between w-full">
-          <div className="flex flex-col">
+          <div className="flex flex-col break-all">
             <div className="flex justify-between">
               <CardTag
                 text="#100"
@@ -119,12 +145,20 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
             </div>
 
             <h3 className="text-base leading-none font-semibold mb-4 line-clamp-2 leading-relaxed">
-              {mockData}
+              <ReactMarkdown className="prose">{proposal?.title}</ReactMarkdown>
             </h3>
             <p className="text-sm leading-none font-medium line-clamp-3 leading-relaxed">
-              description of proposal. description of proposal description of
-              proposal description of proposal description of proposal
-              description of proposal...
+              <ReactMarkdown
+                className="prose text-base"
+                components={{
+                  img: ({ node, ...props }) => (
+                    // biome-ignore lint/a11y/useAltText: <explanation>
+                    <img {...props} style={{ marginBottom: "1rem" }} />
+                  ),
+                }}
+              >
+                {compactDescription}
+              </ReactMarkdown>
             </p>
           </div>
         </div>
@@ -144,6 +178,8 @@ export interface IProposal {
   id: string;
   daoId: string;
   externalId: string;
+  title: string;
+  description: string;
   endsAt: string;
   createdAt: string;
   updatedAt: string;
@@ -166,7 +202,6 @@ const proposalsQueryOptions = (daoId: string) =>
 const AppRootPage = () => {
   const { daoId } = useParams({ from: "/app/daos/$daoId/proposals" });
   const { data: proposals, refetch } = useQuery(proposalsQueryOptions(daoId));
-  console.log({ proposals });
 
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">

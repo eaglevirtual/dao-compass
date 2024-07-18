@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import Header from "src/components/Header";
+// TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
+import ReactMarkdown from "../react-markdown.min.js";
 
 import { Badge } from "src/components/primitives/Badge";
 import {
@@ -28,19 +30,35 @@ const SingleDaoHeader = ({ daoId }: { daoId: string }) => {
   return <Header breadcrumbItems={breadcrumbItems} />;
 };
 
-const mockData = `
-  Jokester began sneaking into the castle in the middle of the night and leaving jokes all over the place: under the king's pillow, in his soup, even in the royal toilet. The king was furious, but he couldn't seem to stop Jokester. And then, one day, the people of the kingdom discovered that the jokes left by Jokester were so funny that they couldn't help but laugh. And once they started laughing, they couldn't stop.
-`;
-
-const CollapsibleDescription = () => {
+const CollapsibleDescription = ({ description }: { description: string }) => {
+  if (!description) {
+    return null;
+  }
   const [showAll, setShowAll] = useState(false);
   const toggleShowAll = () => setShowAll(!showAll);
 
-  const displayedData = showAll ? mockData : `${mockData.slice(0, 300)}...`;
+  const descriptionMd = showAll
+    ? description
+    : `${description?.slice(0, 300)}...`;
 
   return (
     <div className="w-full max-w-4xl pt-4 bg-white dark:bg-black text-sm">
-      {displayedData}
+      {
+        <ReactMarkdown
+          className="prose text-base"
+          components={{
+            img: ({ node, ...props }) => (
+              // biome-ignore lint/a11y/useAltText: <explanation>
+              <img
+                {...props}
+                style={{ marginTop: "1rem", marginBottom: "1rem" }}
+              />
+            ),
+          }}
+        >
+          {descriptionMd}
+        </ReactMarkdown>
+      }
       <div className="flex justify-center mt-2">
         <button
           type="button"
@@ -269,7 +287,7 @@ const DAOPage = () => {
         </TabsContent>
         <TabsContent value="actions">Actions content here</TabsContent>
         <TabsContent value="description">
-          <CollapsibleDescription />
+          <CollapsibleDescription description={proposal?.description} />
         </TabsContent>
       </Tabs>
     </div>
