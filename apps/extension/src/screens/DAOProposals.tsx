@@ -1,8 +1,9 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
-import type React from "react";
+import React from "react";
 import { useMemo } from "react";
+import { useInView } from "react-intersection-observer";
 // TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
 import ReactMarkdown from "../react-markdown.min.js";
 
@@ -101,7 +102,7 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
           <div className="flex flex-col break-all">
             <div className="flex justify-between">
               <CardTag
-                text="#100"
+                text={`#${proposal.externalId}`}
                 bgColor="bg-purple-500"
                 textColor="text-white"
               />
@@ -167,11 +168,12 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
   );
 };
 
-const fetchProposals = async (daoId: string) => {
-  const proposals = await fetch(`${BASE_URL}/api/daos/${daoId}/proposals`).then(
-    (res) => res.json(),
+const fetchProposals = async ({ daoId, pageParam = 1 }) => {
+  const res = await fetch(
+    `${BASE_URL}/api/daos/${daoId}/proposals?page=${pageParam}&pageSize=10`,
   );
-  return proposals;
+  const data = await res.json();
+  return data;
 };
 
 export interface IProposal {
@@ -191,36 +193,63 @@ export interface IProposalAnalysis {
   outliers: string[];
 }
 
-const proposalsQueryOptions = (daoId: string) =>
-  queryOptions<IProposal[]>({
-    queryKey: ["proposals", daoId],
-    queryFn: () => fetchProposals(daoId),
-    refetchOnMount: true,
-    staleTime: 1000 * 60,
-  });
-
 const AppRootPage = () => {
   const { daoId } = useParams({ from: "/app/daos/$daoId/proposals" });
-  const { data: proposals, refetch } = useQuery(proposalsQueryOptions(daoId));
+  const { ref, inView } = useInView();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+  } = useInfiniteQuery({
+    queryKey: ["proposals", daoId],
+    queryFn: ({ pageParam = 1 }) => fetchProposals({ daoId, pageParam }),
+    getNextPageParam: (lastPage, allPages) => {
+      const nextPage = allPages.length + 1;
+      return lastPage.totalPages >= nextPage ? nextPage : undefined;
+    },
+    initialPageParam: 1,
+  });
+
+  React.useEffect(() => {
+    if (inView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, fetchNextPage]);
+
+  if (isError) {
+    return <p>Failed to load proposals.</p>;
+  }
 
   return (
-    <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
+    <div className="font-montserrat px-4 py-2 flex flex-col dark:bg-black bg-white">
       <DaoProposalsHeader />
-      {/* <hr className="border-gray-300 my-4" /> */}
-      <div className="flex flex-col my-4">
-        <h3 className="text-black dark:text-white text-xl font-semibold">
-          Select a proposal to explore
-        </h3>
-      </div>
-
-      <h4 className="text-black dark:text-white text-lg font-semibold mb-2">
-        Favorites
-      </h4>
-      {proposals?.length
-        ? proposals.map((proposal) => (
-            <Proposal proposal={proposal} key={proposal.id} />
-          ))
-        : null}
+      {isLoading ? (
+        <p>Loading proposals...</p>
+      ) : (
+        <>
+          <div className="flex flex-col my-4">
+            <h3 className="text-black dark:text-white text-xl font-semibold">
+              Select a proposal to explore
+            </h3>
+          </div>
+          {data?.pages.map((page) =>
+            page.proposals.map((proposal: IProposal) => (
+              <Proposal proposal={proposal} key={proposal.id} />
+            )),
+          )}
+          <div ref={ref} className="py-4">
+            {isFetchingNextPage && <p>Loading more proposals...</p>}
+          </div>
+          {!hasNextPage && !isLoading && (
+            <div className="py-4">
+              <p>No more proposals to load.</p>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };
