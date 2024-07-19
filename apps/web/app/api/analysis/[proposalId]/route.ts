@@ -37,6 +37,38 @@ export async function GET(
     return NextResponse.json({ error: "Proposal not found" }, { status: 404 });
   }
 
+  // Check if analysis results are already stored
+  const storedResults = await prisma.analysisResult.findMany({
+    where: { proposalId },
+  });
+
+  if (storedResults.length > 0) {
+    const scams = storedResults
+      .filter((result) => result.resultType === "SCAM")
+      .map((result) => ({
+        ...result,
+        details: result.details ? JSON.parse(result.details as string) : null,
+      }));
+    const warnings = storedResults
+      .filter((result) => result.resultType === "WARNING")
+      .map((result) => ({
+        ...result,
+        details: result.details ? JSON.parse(result.details as string) : null,
+      }));
+    const outliers = storedResults
+      .filter((result) => result.resultType === "OUTLIER")
+      .map((result) => ({
+        ...result,
+        details: result.details ? JSON.parse(result.details as string) : null,
+      }));
+
+    return NextResponse.json({
+      scams,
+      warnings,
+      outliers,
+    });
+  }
+
   const report = await analyzeRisk(proposal);
   return NextResponse.json({
     scams: report?.scams,

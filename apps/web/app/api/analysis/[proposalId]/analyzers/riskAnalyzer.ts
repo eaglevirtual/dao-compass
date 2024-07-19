@@ -2,6 +2,7 @@ import {
   extractAddressesFromActions,
   fetchAddressesFromTransactions,
 } from "@/utils/address";
+import prisma, { ResultType } from "@/utils/prisma/client";
 import {
   type Address,
   type ScamProfile,
@@ -183,6 +184,34 @@ export async function analyzeRisk(proposal: Proposal) {
   } else {
     console.log("No outliers detected in function arguments.");
   }
+
+  // Store the results in the database
+  const analysisResults = [
+    ...scamProfiles.map((profile) => ({
+      proposalId: proposal.id,
+      resultType: ResultType.SCAM,
+      address: profile.address,
+      details: JSON.stringify(profile),
+    })),
+    ...warnings.map((warning) => ({
+      proposalId: proposal.id,
+      resultType: ResultType.WARNING,
+      address: warning.address,
+      details: JSON.stringify(warning),
+    })),
+    ...outliers.map((outlier) => ({
+      proposalId: proposal.id,
+      resultType: ResultType.OUTLIER,
+      functionSignature: outlier.functionSignature,
+      argumentIndex: outlier.argumentIndex,
+      arguments: outlier.arguments,
+      details: JSON.stringify({}),
+    })),
+  ];
+
+  await prisma.analysisResult.createMany({
+    data: analysisResults,
+  });
 
   return { scams: scamProfiles, warnings, outliers };
 }

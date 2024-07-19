@@ -29,10 +29,6 @@ export interface Organizations {
   organizations: Nodes;
 }
 
-interface DaoData {
-  data: Organizations;
-}
-
 /**
  * Proposal retrieval
  */

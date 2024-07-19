@@ -6,7 +6,7 @@
   "author": "yathindrarawya123@gmail.com",
   "private": true,
   "scripts": {
-    "dev": "plasmo dev --verbose",
+    "dev": "plasmo dev",
     "build": "plasmo build",
     "package": "plasmo package"
   },

@@ -29,6 +29,12 @@ enum ProposalStatus {
   QUEUED
 }
 
+enum ResultType {
+  SCAM
+  WARNING
+  OUTLIER
+}
+
 model DAO {
   id             String      @id @default(cuid())
   externalId     String /// daoId
@@ -116,4 +122,19 @@ model NativeTransaction {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   Action     Action[]
+}
+
+model AnalysisResult {
+  id                String     @id @default(cuid())
+  proposalId        String
+  resultType        ResultType
+  address           String?
+  functionSignature String?
+  argumentIndex     Int?
+  arguments         String[]
+  details           Json?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([proposalId])
 }

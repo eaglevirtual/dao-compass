@@ -6,7 +6,7 @@ import {
   ChevronUp,
   TriangleAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "src/components/Header";
 // TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
 import ReactMarkdown from "../react-markdown.min.js";
@@ -18,6 +18,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "src/components/primitives/TabsList";
+import { Skeleton } from "src/components/primitives/skeleton";
 import { BASE_URL } from "src/lib/queryClient";
 import type { IProposal, IProposalAnalysis } from "./DAOProposals";
 
@@ -193,8 +194,20 @@ const AnomalousParameters = () => {
   );
 };
 
-const AnalysisTabContent = ({ analysis }: { analysis: IProposalAnalysis }) => {
-  console.log({ analysis });
+const AnalysisTabContent = ({
+  analysis,
+  isLoading,
+}: { analysis: IProposalAnalysis; isLoading: boolean }) => {
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-8 w-full" />
+      </div>
+    );
+  }
+
   return (
     <>
       <OverallRisk />
@@ -213,14 +226,14 @@ const fetchProposal = async (id: string) => {
 };
 
 const fetchProposalAnalysis = async (id: string) => {
-  const proposal = await fetch(`${BASE_URL}/api/analysis/${id}`).then((res) =>
+  const analysis = await fetch(`${BASE_URL}/api/analysis/${id}`).then((res) =>
     res.json(),
   );
-  console.log({ proposal });
+  console.log({ analysis });
   return {
-    scams: proposal?.scams,
-    warnings: proposal?.warnings,
-    outliers: proposal?.outliers,
+    scams: analysis?.scams,
+    warnings: analysis?.warnings,
+    outliers: analysis?.outliers,
   };
 };
 
@@ -236,12 +249,13 @@ const proposalAnalysisOptions = (id: string) =>
   queryOptions<IProposalAnalysis>({
     queryKey: ["proposals", id, "analysis"],
     queryFn: () => fetchProposalAnalysis(id),
-    refetchOnMount: true,
+    refetchOnMount: false, // Ensure it doesn't refetch automatically on mount
     staleTime: 1000 * 60,
   });
 
 const DAOPage = () => {
   const { id } = useParams({ from: "/app/proposals/$id" });
+  const [isAnalysisTabClicked, setIsAnalysisTabClicked] = useState(false);
   const {
     data: proposal,
     refetch,
@@ -250,8 +264,16 @@ const DAOPage = () => {
   const {
     data: analysis,
     refetch: refetchAnalysis,
+    isFetching: isAnalysisFetching,
     isFetched: isAnalysisFetched,
-  } = useQuery(proposalAnalysisOptions(id));
+  } = useQuery({ ...proposalAnalysisOptions(id), enabled: false });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (isAnalysisTabClicked) {
+      refetchAnalysis();
+    }
+  }, [isAnalysisTabClicked, id]);
 
   console.log({ id, proposal });
   const isActive = isFetched ? new Date(proposal.endsAt) > new Date() : false;
@@ -275,7 +297,12 @@ const DAOPage = () => {
       <Tabs defaultValue="overview" className="w-[400px]">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="analysis">Analysis</TabsTrigger>
+          <TabsTrigger
+            value="analysis"
+            onClick={() => setIsAnalysisTabClicked(true)}
+          >
+            Analysis
+          </TabsTrigger>
           <TabsTrigger value="actions">Actions</TabsTrigger>
           <TabsTrigger value="description">Description</TabsTrigger>
         </TabsList>
@@ -283,7 +310,10 @@ const DAOPage = () => {
           <OverviewTabContent />
         </TabsContent>
         <TabsContent value="analysis">
-          <AnalysisTabContent analysis={analysis} />
+          <AnalysisTabContent
+            analysis={analysis}
+            isLoading={isAnalysisFetching}
+          />
         </TabsContent>
         <TabsContent value="actions">Actions content here</TabsContent>
         <TabsContent value="description">
