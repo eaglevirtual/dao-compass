@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
-import type React from "react";
+import React from "react";
+import { useInView } from "react-intersection-observer";
 import Header from "src/components/Header";
 import {
   Avatar,
@@ -30,17 +31,11 @@ interface Idao {
   proposals: IProposal[];
 }
 
-const fetchDaOs = async () => {
-  const daos = await fetch(`${BASE_URL}/api/daos`).then((res) => res.json());
-  return daos;
+const fetchDaOs = async ({ pageParam = 1 }) => {
+  const res = await fetch(`${BASE_URL}/api/daos?page=${pageParam}&pageSize=10`);
+  const data = await res.json();
+  return data;
 };
-
-export const daosQueryOptions = queryOptions<Idao[]>({
-  queryKey: ["daos"],
-  queryFn: () => fetchDaOs(),
-  refetchOnMount: true,
-  staleTime: 1000 * 60,
-});
 
 const DaosHeader = () => {
   const breadcrumbItems = [{ label: "Home" }];
@@ -172,24 +167,59 @@ const Proposal = ({ dao }: { dao: Idao }) => {
 };
 
 const DAOsPage = () => {
-  const { data: daos, refetch } = useQuery(daosQueryOptions);
-  console.log({ daos });
+  const { ref, inView } = useInView();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+  } = useInfiniteQuery({
+    queryKey: ["daos"],
+    queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam }),
+    getNextPageParam: (lastPage, allPages) => {
+      const nextPage = allPages.length + 1;
+      return lastPage.totalPages >= nextPage ? nextPage : undefined;
+    },
+    initialPageParam: 1,
+  });
+
+  React.useEffect(() => {
+    if (inView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, fetchNextPage]);
+
+  if (isError) {
+    return <p>Failed to load DAOs.</p>;
+  }
 
   return (
-    <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
+    <div className="font-montserrat px-4 py-2 flex flex-col dark:bg-black bg-white">
       <DaosHeader />
-      <div className="flex flex-col my-4">
-        <h3 className="text-black dark:text-white text-xl font-semibold">
-          Select a DAO to explore
-        </h3>
-      </div>
-      {/* TODO: Add starred DAOs */}
-      {/* <h4 className="text-black dark:text-white text-lg font-semibold mb-2">
-        Starred
-      </h4> */}
-      {daos?.length
-        ? daos.map((dao) => <Proposal dao={dao} key={dao.id} />)
-        : null}
+      {isLoading ? (
+        <p>Loading DAOs...</p>
+      ) : (
+        <>
+          <div className="flex flex-col my-4">
+            <h3 className="text-black dark:text-white text-xl font-semibold">
+              Select a DAO to explore
+            </h3>
+          </div>
+          {data?.pages.map((page) =>
+            page.daos.map((dao: Idao) => <Proposal dao={dao} key={dao.id} />),
+          )}
+          <div ref={ref} className="py-4">
+            {isFetchingNextPage && <p>Loading more DAOs...</p>}
+          </div>
+          {!hasNextPage && !isLoading && (
+            <div className="py-4">
+              <p>No more DAOs to load.</p>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

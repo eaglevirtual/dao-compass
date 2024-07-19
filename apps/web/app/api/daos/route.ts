@@ -2,11 +2,19 @@ import prisma from "@/utils/prisma/client";
 import { NextResponse } from "next/server";
 
 /**
- * Get all DAOs from the database
+ * Get paginated DAOs from the database
  */
 export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const page = Number.parseInt(searchParams.get("page") || "1");
+  const pageSize = Number.parseInt(searchParams.get("pageSize") || "10");
+
+  const skip = (page - 1) * pageSize;
+
   try {
     const daos = await prisma.dAO.findMany({
+      skip,
+      take: pageSize,
       include: {
         proposals: true,
       },
@@ -14,7 +22,11 @@ export async function GET(req: Request) {
         proposalsCount: "desc",
       },
     });
-    return NextResponse.json(daos, { status: 200 });
+
+    const totalDaos = await prisma.dAO.count();
+    const totalPages = Math.ceil(totalDaos / pageSize);
+
+    return NextResponse.json({ daos, totalPages }, { status: 200 });
   } catch (error) {
     console.error("Error fetching DAOs:", error);
     return NextResponse.json(
