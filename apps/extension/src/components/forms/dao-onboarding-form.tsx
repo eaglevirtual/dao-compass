@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Button } from "src/components/primitives/button";
+import { toast } from "../../hooks/use-toast";
+import { cn } from "../../lib/tailwind";
+import { Button } from "../primitives/button";
 import {
   Command,
   CommandEmpty,
@@ -12,7 +14,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "src/components/primitives/command";
+} from "../primitives/command";
 import {
   Form,
   FormControl,
@@ -21,14 +23,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "src/components/primitives/form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "src/components/primitives/popover";
-import { toast } from "src/hooks/use-toast";
-import { cn } from "src/lib/tailwind";
+} from "../primitives/form";
+import { Popover, PopoverContent, PopoverTrigger } from "../primitives/popover";
 
 import { Textarea } from "../primitives/textarea";
 

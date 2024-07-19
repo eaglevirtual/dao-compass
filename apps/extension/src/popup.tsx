@@ -9,7 +9,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 
-import { ThemeProvider } from "./context/ThemeContext";
+import { ThemeProvider } from "./context/theme-context";
 import { queryClient } from "./lib/queryClient";
 import AboutPage from "./screens/about";
 import HomePage from "./screens/home";
@@ -22,7 +22,7 @@ import "src/style.css";
 import { Toaster } from "./components/primitives/toaster";
 import daOsPage from "./screens/daos";
 import Settings from "./screens/settings";
-import onboardNewDao from "./screens/settings/onboard-new-dao";
+import OnboardNewDAO from "./screens/settings/onboard-new-dao";
 
 interface RootContext {
   queryClient: QueryClient;
@@ -97,7 +97,7 @@ const appRoutes = [
   }),
   createRoute({
     path: "settings/onboard",
-    component: onboardNewDao,
+    component: OnboardNewDAO,
     getParentRoute: () => appRootRoute,
     // loader: ({ context }) =>
     //   context.queryClient.prefetchInfiniteQuery(musicsQueryOptions),
