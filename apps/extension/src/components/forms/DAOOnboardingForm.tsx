@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Button } from "src/components/primitives/Button";
+import { Button } from "src/components/primitives/button";
 import {
   Command,
   CommandEmpty,
@@ -12,7 +12,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "src/components/primitives/Command";
+} from "src/components/primitives/command";
 import {
   Form,
   FormControl,
@@ -21,16 +21,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "src/components/primitives/Form";
+} from "src/components/primitives/form";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "src/components/primitives/Popover";
+} from "src/components/primitives/popover";
 import { toast } from "src/hooks/use-toast";
 import { cn } from "src/lib/tailwind";
 
-import { Textarea } from "../primitives/Textarea";
+import { Textarea } from "../primitives/textarea";
 
 const providers = [
   { label: "Tally", value: "tally" },

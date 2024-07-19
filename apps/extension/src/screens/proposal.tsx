@@ -7,22 +7,22 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import Header from "src/components/Header";
+import Header from "src/components/header.jsx";
 // TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
 import ReactMarkdown from "../react-markdown.min.js";
 
-import { Badge } from "src/components/primitives/Badge";
+import { Badge } from "src/components/primitives/badge.jsx";
+import { Skeleton } from "src/components/primitives/skeleton";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "src/components/primitives/TabsList";
-import { Skeleton } from "src/components/primitives/skeleton";
+} from "src/components/primitives/tabs-list.jsx";
 import { BASE_URL } from "src/lib/queryClient";
-import type { IProposal, IProposalAnalysis } from "./DAOProposals";
+import type { IProposal, IProposalAnalysis } from "./proposals.jsx";
 
-const SingleDaoHeader = ({ daoId }: { daoId: string }) => {
+const ProposalHeader = ({ daoId }: { daoId: string }) => {
   const breadcrumbItems = [
     { label: "Home", link: "/app" },
     { label: "Nouns DAO", link: `/app/daos/${daoId}/proposals` },
@@ -207,7 +207,7 @@ const AnalysisTabContent = ({
       </div>
     );
   }
-
+  console.log({ analysis });
   return (
     <>
       <OverallRisk />
@@ -218,8 +218,8 @@ const AnalysisTabContent = ({
 };
 
 const fetchProposal = async (id: string) => {
-  const proposal = await fetch(`${BASE_URL}/api/proposals?id=${id}`).then(
-    (res) => res.json(),
+  const proposal = await fetch(`${BASE_URL}/api/proposals/${id}`).then((res) =>
+    res.json(),
   );
   console.log({ proposal });
   return proposal;
@@ -253,6 +253,37 @@ const proposalAnalysisOptions = (id: string) =>
     staleTime: 1000 * 60,
   });
 
+const ActionsTabContent = ({ actions }) => {
+  return (
+    <div className="space-y-4">
+      {actions.map((action, index) => (
+        <div key={action.id} className="border p-4 rounded-md">
+          <h4 className="text-lg font-semibold">Function {index + 1}:</h4>
+          <p>
+            <strong>Signature:</strong> {action.functionCall?.functionSignature}
+          </p>
+          <p>
+            <strong>Calldata:</strong>
+          </p>
+          <ul className="pl-4">
+            {action.functionCall?.arguments.map((arg) => (
+              <li key={arg.id}>
+                <strong>{arg.index}:</strong> {arg.value}
+              </li>
+            ))}
+          </ul>
+          <p>
+            <strong>Target:</strong> {action.target}
+          </p>
+          <p>
+            <strong>Value:</strong> {action.value}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const DAOPage = () => {
   const { id } = useParams({ from: "/app/proposals/$id" });
   const [isAnalysisTabClicked, setIsAnalysisTabClicked] = useState(false);
@@ -280,7 +311,7 @@ const DAOPage = () => {
 
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">
-      <SingleDaoHeader daoId={proposal?.daoId} />
+      <ProposalHeader daoId={proposal?.daoId} />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
           Make Nouns visible from space
@@ -315,7 +346,9 @@ const DAOPage = () => {
             isLoading={isAnalysisFetching}
           />
         </TabsContent>
-        <TabsContent value="actions">Actions content here</TabsContent>
+        <TabsContent value="actions">
+          <ActionsTabContent actions={proposal?.actions || []} />
+        </TabsContent>
         <TabsContent value="description">
           <CollapsibleDescription description={proposal?.description} />
         </TabsContent>

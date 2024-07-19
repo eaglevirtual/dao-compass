@@ -3,7 +3,7 @@ import { Navigate } from "@tanstack/react-router";
 
 import { useStorage } from "@plasmohq/storage/hook";
 
-import UnauthenticatedHome from "./UnauthenticatedHome";
+import UnauthenticatedHome from "./unauthenticated-home";
 
 const Home = () => {
   const [user] = useStorage<UserType>("user");

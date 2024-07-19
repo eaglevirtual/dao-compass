@@ -1,6 +1,6 @@
 import browser from "webextension-polyfill";
 
-import { Button } from "src/components/primitives/Button";
+import { Button } from "src/components/primitives/button";
 
 const UnauthenticatedHome = () => {
   return (

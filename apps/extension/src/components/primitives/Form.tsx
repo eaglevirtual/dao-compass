@@ -13,7 +13,7 @@ import {
 } from "react-hook-form";
 
 import { cn } from "src/lib/tailwind";
-import { Label } from "./Label";
+import { Label } from "./label";
 
 const Form = FormProvider;
 

@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 
 import DaoOnboardingForm from "src/components/forms/DAOOnboardingForm";
-import { Spacer } from "src/components/primitives/Spacer";
+import { Spacer } from "src/components/primitives/spacer";
 
 import { Header } from ".";
 

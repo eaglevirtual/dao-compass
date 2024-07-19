@@ -7,7 +7,7 @@ import { useInView } from "react-intersection-observer";
 // TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
 import ReactMarkdown from "../react-markdown.min.js";
 
-import Header from "src/components/Header";
+import Header from "src/components/header.jsx";
 import { useTheme } from "src/context/ThemeContext";
 import { BASE_URL } from "src/lib/queryClient";
 
@@ -183,6 +183,40 @@ export interface IProposal {
   title: string;
   description: string;
   endsAt: string;
+  createdAt: string;
+  updatedAt: string;
+  actions?: IAction[];
+}
+
+export interface IAction {
+  id: string;
+  proposalId: string;
+  index: number;
+  target: string;
+  value: string;
+  trxType: string;
+  functionCall?: IFunctionCall;
+  nativeTransactionId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IFunctionCall {
+  id: string;
+  actionId: string;
+  functionSignature: string;
+  functionName: string;
+  arguments: IFunctionArgument[];
+  calldata: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IFunctionArgument {
+  id: string;
+  functionCallId: string;
+  index: number;
+  value: string;
   createdAt: string;
   updatedAt: string;
 }

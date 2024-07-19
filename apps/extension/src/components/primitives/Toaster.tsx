@@ -9,7 +9,7 @@ import {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-} from "./Toast";
+} from "./toast";
 
 export function Toaster() {
   const { toasts } = useToast();

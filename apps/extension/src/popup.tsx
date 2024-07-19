@@ -11,18 +11,18 @@ import {
 
 import { ThemeProvider } from "./context/ThemeContext";
 import { queryClient } from "./lib/queryClient";
-import AboutPage from "./screens/About";
-import daoProposalsPage from "./screens/DAOProposals";
-import HomePage from "./screens/Home";
-import NotFoundPage from "./screens/NotFound";
-import singleDaoPage from "./screens/SingleDAO";
+import AboutPage from "./screens/about";
+import HomePage from "./screens/home";
+import NotFoundPage from "./screens/not-found";
+import ProposalPage from "./screens/proposal";
+import daoProposalsPage from "./screens/proposals";
 
 import "src/style.css";
 
-import { Toaster } from "./components/primitives/Toaster";
-import daOsPage from "./screens/DAOs";
+import { Toaster } from "./components/primitives/toaster";
+import daOsPage from "./screens/daos";
 import Settings from "./screens/settings";
-import onboardNewDao from "./screens/settings/OnboardNewDAO";
+import onboardNewDao from "./screens/settings/onboard-new-dao";
 
 interface RootContext {
   queryClient: QueryClient;
@@ -82,7 +82,7 @@ const appRoutes = [
   }),
   createRoute({
     path: "proposals/$id",
-    component: singleDaoPage,
+    component: ProposalPage,
     getParentRoute: () => appRootRoute,
     // loader: ({ context, params }) =>
     //   Promise.all([

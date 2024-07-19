@@ -7,7 +7,7 @@ import * as React from "react";
 
 import { cn } from "src/lib/tailwind";
 
-import { Dialog, DialogContent } from "./Dialog";
+import { Dialog, DialogContent } from "./dialog";
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,

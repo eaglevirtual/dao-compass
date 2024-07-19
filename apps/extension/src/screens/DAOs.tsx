@@ -3,17 +3,17 @@ import { useNavigate } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
 import React from "react";
 import { useInView } from "react-intersection-observer";
-import Header from "src/components/Header";
+import Header from "src/components/header";
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "src/components/primitives/Avatar";
+} from "src/components/primitives/avatar";
 import { useTheme } from "src/context/ThemeContext";
 import { BASE_URL } from "src/lib/queryClient";
 
-import type { IProposal } from "./DAOProposals";
-import { CircleNumber } from "./SingleDAO";
+import { CircleNumber } from "./proposal";
+import type { IProposal } from "./proposals";
 
 interface Idao {
   id: string;

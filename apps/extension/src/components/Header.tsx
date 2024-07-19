@@ -9,10 +9,10 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "src/components/primitives/Breadcrumb";
+} from "src/components/primitives/breadcrumb";
 import { useTheme } from "src/context/ThemeContext";
 
-import { ProfileDropdown } from "./ProfileDropdown";
+import { ProfileDropdown } from "./profile-dropdown";
 
 const Header = ({ breadcrumbItems }) => {
   const { isDarkMode, toggleDarkMode } = useTheme();

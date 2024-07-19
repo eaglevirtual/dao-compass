@@ -5,7 +5,7 @@ import browser from "webextension-polyfill";
 
 import { useStorage } from "@plasmohq/storage/hook";
 
-import { Button } from "./primitives/Button";
+import { Button } from "./primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "./primitives/Dropdown";
+} from "./primitives/dropdown";
 
 export function ProfileDropdown() {
   const [user, setUser] = useStorage<UserType>("user");

@@ -9,7 +9,7 @@ import { useStorage } from "@plasmohq/storage/hook";
 
 import "src/style.css";
 
-import { Button } from "./components/primitives/Button";
+import { Button } from "./components/primitives/button";
 import {
   Form,
   FormControl,
@@ -17,7 +17,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "./components/primitives/Form";
+} from "./components/primitives/form";
 import { supabase } from "./core/supabase";
 import { toast } from "./hooks/use-toast";
 
