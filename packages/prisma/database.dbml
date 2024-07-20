@@ -1,0 +1,133 @@
+//// ------------------------------------------------------
+//// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// ------------------------------------------------------
+
+Table DAO {
+  id String [pk]
+  externalId String [not null, note: 'daoId']
+  slug String [not null]
+  name String [not null]
+  proposalsCount Int [not null]
+  logo String [not null]
+  platform DAOPlatform [not null]
+  metadata Json [not null, note: 'Additional Platform specific metadata - For tally -> {chainIds: String[], governorIds    String[]}']
+  proposals Proposal [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (platform, externalId) [unique]
+  }
+}
+
+Table Proposal {
+  id String [pk]
+  externalId String [unique, not null]
+  dao DAO [not null]
+  daoId String [not null]
+  status ProposalStatus [not null]
+  proposerAddress String [not null]
+  title String [not null]
+  description String [not null]
+  endsAt DateTime [not null]
+  actions Action [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table Action {
+  id String [pk]
+  proposal Proposal [not null]
+  proposalId String [not null]
+  index Int [not null]
+  target String [not null]
+  value String [not null]
+  trxType TransactionType [not null]
+  functionCall FunctionCall
+  nativeTransaction NativeTransaction
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  nativeTransactionId String
+}
+
+Table FunctionCall {
+  id String [pk]
+  action Action [not null]
+  actionId String [unique, not null]
+  functionSignature String [not null]
+  functionName String [not null]
+  arguments FunctionArgument [not null]
+  calldata String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table FunctionArgument {
+  id String [pk]
+  functionCall FunctionCall [not null]
+  functionCallId String [not null]
+  index Int [not null]
+  value String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table NativeTransaction {
+  id String [pk]
+  proposalId String [not null]
+  trxType String [not null]
+  target String [not null]
+  value String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  Action Action [not null]
+}
+
+Table AnalysisResult {
+  id String [pk]
+  proposalId String [not null]
+  resultType ResultType [not null]
+  address String
+  functionSignature String
+  argumentIndex Int
+  arguments String[] [not null]
+  details Json
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Enum DAOPlatform {
+  TALLY
+  CUSTOM
+}
+
+Enum TransactionType {
+  NATIVE
+  CONTRACT
+}
+
+Enum ProposalStatus {
+  ACTIVE
+  PENDING
+  CLOSED
+  DEFEATED
+  EXECUTED
+  CANCELED
+  QUEUED
+}
+
+Enum ResultType {
+  CRITICAL
+  WARNING
+  OUTLIER
+}
+
+Ref: Proposal.daoId > DAO.id
+
+Ref: Action.proposalId > Proposal.id
+
+Ref: Action.nativeTransactionId > NativeTransaction.id
+
+Ref: FunctionCall.actionId - Action.id
+
+Ref: FunctionArgument.functionCallId > FunctionCall.id
