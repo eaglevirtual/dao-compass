@@ -9,7 +9,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "src/components/primitives/avatar";
-import { useTheme } from "src/context/ThemeContext";
+import { useTheme } from "src/context/theme-context";
 import { BASE_URL } from "src/lib/queryClient";
 
 import { CircleNumber } from "./proposal";

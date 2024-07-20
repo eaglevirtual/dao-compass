@@ -8,7 +8,7 @@ import { useInView } from "react-intersection-observer";
 import ReactMarkdown from "../react-markdown.min.js";
 
 import Header from "src/components/header.jsx";
-import { useTheme } from "src/context/ThemeContext";
+import { useTheme } from "src/context/theme-context";
 import { BASE_URL } from "src/lib/queryClient";
 
 const DaoProposalsHeader = () => {

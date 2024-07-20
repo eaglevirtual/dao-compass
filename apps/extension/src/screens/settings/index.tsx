@@ -2,7 +2,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 
 import { Spacer } from "src/components/primitives/spacer";
-import { useTheme } from "src/context/ThemeContext";
+import { useTheme } from "src/context/theme-context";
 
 export const Header = ({
   title,

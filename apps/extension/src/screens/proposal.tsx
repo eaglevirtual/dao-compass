@@ -194,6 +194,68 @@ const AnomalousParameters = () => {
   );
 };
 
+// const AnalysisTabContent = ({
+//   analysis,
+//   isLoading,
+// }: { analysis: IProposalAnalysis; isLoading: boolean }) => {
+//   if (isLoading) {
+//     return (
+//       <div className="space-y-4">
+//         <Skeleton className="h-8 w-full" />
+//         <Skeleton className="h-12 w-full" />
+//         <Skeleton className="h-8 w-full" />
+//       </div>
+//     );
+//   }
+//   console.log({ analysis });
+//   return (
+//     <>
+//       <OverallRisk />
+//       <AddressScreening />
+//       <AnomalousParameters />
+//     </>
+//   );
+// };
+
+const securityOverviewLabelsMap = {
+  cyberCrime: "Cyber Crime",
+  moneyLaundering: "Money Laundering",
+  financialCrime: "Financial Crime",
+  darkwebTransactions: "Dark Web Transactions",
+  phishingActivities: "Phishing Activities",
+  fakeKyc: "Fake KYC",
+  blacklist: "Blacklist Doubt",
+  stealingAttack: "Stealing Attack",
+  blackmailActivities: "Blackmail Activities",
+  sanctioned: "Sanctioned",
+  maliciousMiningActivities: "Malicious Mining Activities",
+  honeypot: "Honeypot Related Address",
+};
+
+const metamorphicLabelsMap = {
+  isCodeHashChanged: "Code Hash Changed",
+  hasMetamorphicCode: "Metamorphic Code",
+  isContainsSelfdestruct: "Contains Selfdestruct",
+  isContainsDelegateCall: "Contains Delegate Call",
+  isDeployerByContract: "Deployer By Contract",
+  isContainsCreate2: "Contains CREATE2",
+};
+
+const detailsLabelsMap = {
+  isContract: "Contract Address",
+  isVerified: "Verified",
+  isProxy: "Proxy",
+  isNftContract: "NFT Contract",
+  nftRiskAnalysis: {
+    creator: "Creator Scam Profile",
+    maliciousNftContract: "Malicious NFT Contract",
+    nftOpenSource: "NFT Open Source",
+    nftProxy: "NFT Proxy",
+    nftVerified: "NFT Verified",
+    selfDestruct: "Self Destruct",
+  },
+};
+
 const AnalysisTabContent = ({
   analysis,
   isLoading,
@@ -207,15 +269,208 @@ const AnalysisTabContent = ({
       </div>
     );
   }
-  console.log({ analysis });
+
+  if (!analysis) {
+    return <p className="text-gray-500">No analysis data available.</p>;
+  }
+
+  const filterRiskDetails = (details, filterType = false) => {
+    if (!details) {
+      return {};
+    }
+    console.log({ details });
+
+    return Object.entries(details).reduce((acc, [key, value]) => {
+      if (
+        value &&
+        value !== false &&
+        value !== "N/A" &&
+        key !== "address" &&
+        key !== "isContract" &&
+        key !== "addressSecurityOverview" &&
+        key !== "metamorphicAnalysis"
+      ) {
+        if (filterType) {
+          if (key !== "type") {
+            acc[key] = value;
+          }
+        } else {
+          acc[key] = value;
+        }
+      }
+      return acc;
+    }, {});
+  };
+
+  const renderNestedDetails = (details, labelMap) => {
+    return (
+      <ul className="list-disc pl-4 text-sm">
+        {Object.entries(details).map(([key, value]) => {
+          const label = labelMap[key] || key.replace(/([A-Z])/g, " $1");
+          return (
+            <li key={key}>
+              <strong>{label}:</strong>{" "}
+              {typeof value === "object" && value !== null
+                ? renderNestedDetails(value, labelMap[key] || {})
+                : value.toString()}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
+
+  const renderDetails = (details: any) => {
+    const filteredDetails = filterRiskDetails(details);
+    if (!filteredDetails || Object.keys(filteredDetails).length === 0) {
+      return null;
+    }
+
+    return (
+      <div className="mt-2">
+        <strong>Details Overview:</strong>
+        {renderNestedDetails(filteredDetails, detailsLabelsMap)}
+      </div>
+    );
+  };
+
+  const renderSecurityOverview = (overview: any) => {
+    const filteredOverview = filterRiskDetails(overview);
+    if (!filteredOverview || Object.keys(filteredOverview).length === 0) {
+      return null;
+    }
+
+    return (
+      <div className="mt-2">
+        <strong>Address Security Overview:</strong>
+        <ul className="list-disc pl-4 text-sm">
+          {Object.entries(filteredOverview).map(([key, value]) => (
+            <li key={key}>
+              <strong>{securityOverviewLabelsMap[key]}:</strong>{" "}
+              {value.toString()}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
+  const renderMetamorphicAnalysis = (analysis: any) => {
+    const filteredAnalysis = filterRiskDetails(analysis);
+    if (!filteredAnalysis || Object.keys(filteredAnalysis).length === 0) {
+      return null;
+    }
+
+    return (
+      <div className="mt-2">
+        <strong>Metamorphic Analysis:</strong>
+        <ul className="list-disc pl-4 text-sm">
+          {Object.entries(filteredAnalysis).map(([key, value]) => (
+            <li key={key}>
+              <strong>{metamorphicLabelsMap[key]}:</strong> {value.toString()}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
+  const filterRiskyItems = (items: any[]) => {
+    return items.filter((item) => {
+      const riskDetails = filterRiskDetails(item.details);
+      return Object.keys(riskDetails).length > 0;
+    });
+  };
+
+  const renderSection = (title: string, data: any[], icon: JSX.Element) => {
+    const riskyData = filterRiskyItems(data);
+    return (
+      <div className="mb-4 p-4 border rounded-md">
+        {riskyData.length > 0 ? (
+          <>
+            <div className="flex items-center mb-2">
+              {icon}
+              <h4 className="text-lg font-semibold ml-2">{title}</h4>
+            </div>
+            <ul className="space-y-2">
+              {riskyData.map((item, index) => {
+                const filteredDetails = filterRiskDetails(item?.details, true);
+                const filteredDetailsKeys = Object.keys(filteredDetails);
+
+                return (
+                  <li key={index} className="p-2 border-b">
+                    {item.address && filteredDetailsKeys.length > 0 && (
+                      <p>
+                        <strong>Address:</strong> {item.address}
+                      </p>
+                    )}
+                    {item.functionSignature && (
+                      <p>
+                        <strong>Function Signature:</strong>{" "}
+                        {item.functionSignature}
+                      </p>
+                    )}
+                    {item.argumentIndex !== null && (
+                      <p>
+                        <strong>Argument Index:</strong> {item.argumentIndex}
+                      </p>
+                    )}
+                    {item.arguments && item.arguments.length > 0 && (
+                      <p>
+                        <strong>Arguments:</strong> {item.arguments.join(", ")}
+                      </p>
+                    )}
+
+                    {filteredDetailsKeys.length > 0 && (
+                      <div>
+                        {item.details.addressSecurityOverview &&
+                          renderSecurityOverview(
+                            item.details.addressSecurityOverview,
+                          )}
+                        {item.details.metamorphicAnalysis &&
+                          renderMetamorphicAnalysis(
+                            item.details.metamorphicAnalysis,
+                          )}
+                        {renderDetails(item.details)}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : (
+          <p className="text-gray-500">
+            No significant {title.toLowerCase()} found.
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
       <OverallRisk />
-      <AddressScreening />
-      <AnomalousParameters />
+      {renderSection(
+        "Critical",
+        analysis.scams,
+        <TriangleAlert size={18} color="red" />,
+      )}
+      {renderSection(
+        "Warning",
+        analysis.warnings,
+        <ChevronDown size={18} color="yellow" />,
+      )}
+      {renderSection(
+        "Outliers",
+        analysis.outliers,
+        <ChevronUp size={18} color="blue" />,
+      )}
     </>
   );
 };
+
+// also for scams dont show the address Security Overview if there are no issues, same as metamorphic Analysis:
 
 const fetchProposal = async (id: string) => {
   const proposal = await fetch(`${BASE_URL}/api/proposals/${id}`).then((res) =>
@@ -284,7 +539,7 @@ const ActionsTabContent = ({ actions }) => {
   );
 };
 
-const DAOPage = () => {
+const ProposalPage = () => {
   const { id } = useParams({ from: "/app/proposals/$id" });
   const [isAnalysisTabClicked, setIsAnalysisTabClicked] = useState(false);
   const {
@@ -357,4 +612,4 @@ const DAOPage = () => {
   );
 };
 
-export default DAOPage;
+export default ProposalPage;

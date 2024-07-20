@@ -256,6 +256,7 @@ async function checkAddressForWarning(address: Address) {
   let isProxy = false;
   let isNftContract = false;
   let nftRiskAnalysis = undefined;
+  let metamorphicAnalysis = undefined;
   if (isContractAddress) {
     isVerified = await isContractVerified(address);
 
@@ -283,6 +284,8 @@ async function checkAddressForWarning(address: Address) {
         isProxy = true;
       }
     }
+
+    metamorphicAnalysis = await detectMetamorphism(address);
   }
 
   return {
@@ -291,6 +294,7 @@ async function checkAddressForWarning(address: Address) {
     isProxy,
     isNftContract,
     nftRiskAnalysis,
+    metamorphicAnalysis,
   };
 }
 
@@ -301,13 +305,11 @@ async function checkAddressForScam(address: Address) {
   const isScam = hasMentionedInScams(address);
   const isUnderHopProtocolBlocklist = hopBlocklist.includes(address);
   const addressSecurityOverview = await getAddressSecurityOverview(address);
-  const metamorphicAnalysis = await detectMetamorphism(address);
 
   return {
     isSanctioned,
     isScam,
     isUnderHopProtocolBlocklist,
     addressSecurityOverview,
-    metamorphicAnalysis,
   };
 }

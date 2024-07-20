@@ -1,8 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 
-import DaoOnboardingForm from "src/components/forms/DAOOnboardingForm";
 import { Spacer } from "src/components/primitives/spacer";
 
+import DaoOnboardingForm from "src/components/forms/dao-onboarding-form";
 import { Header } from ".";
 
 const OnboardNewDAO = () => {

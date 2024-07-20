@@ -10,7 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "src/components/primitives/breadcrumb";
-import { useTheme } from "src/context/ThemeContext";
+import { useTheme } from "src/context/theme-context";
 
 import { ProfileDropdown } from "./profile-dropdown";
 
@@ -23,7 +23,7 @@ const Header = ({ breadcrumbItems }) => {
       <Breadcrumb>
         <BreadcrumbList>
           {breadcrumbItems.map((item, index) => (
-            <React.Fragment key={index}>
+            <React.Fragment key={item?.label}>
               <BreadcrumbItem>
                 {item.link ? (
                   <BreadcrumbLink onClick={() => navigate({ to: item.link })}>
