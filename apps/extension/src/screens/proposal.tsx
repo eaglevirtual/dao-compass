@@ -183,9 +183,9 @@ const AnalysisTabContent = ({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-8 w-full bg-slate-400" />
+        <Skeleton className="h-12 w-full bg-slate-400" />
+        <Skeleton className="h-8 w-full bg-slate-400" />
       </div>
     );
   }
@@ -296,7 +296,7 @@ const AnalysisTabContent = ({
             <h4 className="text-lg font-semibold ml-2">{title}</h4>
           </div>
           <ul className="space-y-2">
-            {data.map((item, index) => {
+            {data.map((item) => {
               const itemDetails = item.details
                 ? JSON.parse(item.details as string)
                 : null;
@@ -348,17 +348,19 @@ const AnalysisTabContent = ({
                     </p>
                   )}
 
-                  <div>
-                    {itemDetails.addressSecurityOverview &&
-                      renderSecurityOverview(
-                        itemDetails.addressSecurityOverview,
-                      )}
-                    {itemDetails.metamorphicAnalysis &&
-                      renderMetamorphicAnalysis(
-                        itemDetails.metamorphicAnalysis,
-                      )}
-                    {renderDetails(itemDetails)}
-                  </div>
+                  {itemDetails && (
+                    <div>
+                      {itemDetails.addressSecurityOverview &&
+                        renderSecurityOverview(
+                          itemDetails.addressSecurityOverview,
+                        )}
+                      {itemDetails.metamorphicAnalysis &&
+                        renderMetamorphicAnalysis(
+                          itemDetails.metamorphicAnalysis,
+                        )}
+                      {renderDetails(itemDetails)}
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -374,7 +376,6 @@ const AnalysisTabContent = ({
 
   return (
     <>
-      <OverallRisk />
       {renderSection(
         "Critical",
         analysis.criticals,
@@ -493,7 +494,7 @@ const ProposalPage = () => {
       <ProposalHeader daoId={proposal?.daoId} proposalId={proposal?.id} />
       <div className="flex flex-col my-4">
         <h3 className="text-black dark:text-white text-xl font-semibold">
-          Make Nouns visible from space
+          <ReactMarkdown className="prose">{proposal?.title}</ReactMarkdown>
         </h3>
         {isFetched ? (
           isActive ? (
@@ -504,9 +505,9 @@ const ProposalPage = () => {
         ) : null}
       </div>
 
-      <Tabs defaultValue="overview" className="w-[400px]">
+      <Tabs defaultValue="description" className="w-[400px]">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="description">Description</TabsTrigger>
           <TabsTrigger
             value="analysis"
             onClick={() => setIsAnalysisTabClicked(true)}
@@ -514,10 +515,9 @@ const ProposalPage = () => {
             Analysis
           </TabsTrigger>
           <TabsTrigger value="actions">Actions</TabsTrigger>
-          <TabsTrigger value="description">Description</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview">
-          <OverviewTabContent />
+        <TabsContent value="description">
+          <CollapsibleDescription description={proposal?.description} />
         </TabsContent>
         <TabsContent value="analysis">
           <AnalysisTabContent
@@ -527,9 +527,6 @@ const ProposalPage = () => {
         </TabsContent>
         <TabsContent value="actions">
           <ActionsTabContent actions={proposal?.actions || []} />
-        </TabsContent>
-        <TabsContent value="description">
-          <CollapsibleDescription description={proposal?.description} />
         </TabsContent>
       </Tabs>
     </div>
