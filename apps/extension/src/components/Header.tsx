@@ -40,12 +40,13 @@ const Header = ({ breadcrumbItems }) => {
       </Breadcrumb>
 
       <div className="flex items-center">
-        <button className="ml-auto p-2" onClick={toggleDarkMode}>
+        <button className="ml-auto p-2" onClick={toggleDarkMode} type="button">
           {isDarkMode ? <Sun color="white" /> : <Moon color="black" />}
         </button>
         <button
           className="ml-auto p-2"
           onClick={() => navigate({ to: "/app/settings" })}
+          type="button"
         >
           <Settings color={isDarkMode ? "white" : "black"} />
         </button>

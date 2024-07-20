@@ -30,7 +30,7 @@ enum ProposalStatus {
 }
 
 enum ResultType {
-  SCAM
+  CRITICAL
   WARNING
   OUTLIER
 }
@@ -50,8 +50,6 @@ model DAO {
 
   @@unique([platform, externalId])
 }
-
-// TODO: Look through below schemas
 
 model Proposal {
   id              String         @id @default(cuid())

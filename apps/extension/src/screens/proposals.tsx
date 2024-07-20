@@ -91,6 +91,13 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
     return compactText;
   }, [proposal?.description]);
 
+  const truncateId = (id: string) => {
+    if (id.length > 12) {
+      return `${id.slice(0, 6)}..${id.slice(-6)}`;
+    }
+    return id;
+  };
+
   return (
     <div
       className="mb-3 cursor-pointer"
@@ -102,7 +109,7 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
           <div className="flex flex-col break-all">
             <div className="flex justify-between">
               <CardTag
-                text={`#${proposal.externalId}`}
+                text={`#${truncateId(proposal.id)}`}
                 bgColor="bg-purple-500"
                 textColor="text-white"
               />
@@ -222,7 +229,7 @@ export interface IFunctionArgument {
 }
 
 export interface IProposalAnalysis {
-  scams: string[];
+  criticals: string[];
   warnings: string[];
   outliers: string[];
 }
