@@ -238,9 +238,3 @@ export async function handler(req: Request) {
 }
 
 export const POST = verifySignatureAppRouter(handler);
-
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};

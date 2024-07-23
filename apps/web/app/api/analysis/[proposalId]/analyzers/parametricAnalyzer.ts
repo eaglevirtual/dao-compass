@@ -69,7 +69,7 @@ type ActionGroup = {
 // };
 
 type GroupedActions = { [signature: string]: Action[] };
-
+// TODO: move action aggregation to a different file
 export function groupActionsBySignature(actions: Action[]): GroupedActions {
   return actions.reduce((acc: GroupedActions, action: Action) => {
     const signature = action.functionCall?.functionSignature;
