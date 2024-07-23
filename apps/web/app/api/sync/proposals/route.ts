@@ -215,7 +215,7 @@ async function processProposalsBatch(
   return { message: "Proposals synced successfully" };
 }
 
-export async function handler(req: Request) {
+async function handler(req: Request) {
   const { data, error } = await parseRequestBody(req, postBodySchema);
 
   if (error || !data) {
