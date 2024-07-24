@@ -19,6 +19,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "src/components/primitives/tabs-list.jsx";
+import { supabase } from "src/core/supabase.js";
 import { BASE_URL } from "src/lib/queryClient";
 import type { IProposal, IProposalAnalysis } from "./proposals.jsx";
 
@@ -397,18 +398,25 @@ const AnalysisTabContent = ({
 
 // also for scams dont show the address Security Overview if there are no issues, same as metamorphic Analysis:
 
-const fetchProposal = async (id: string) => {
-  const proposal = await fetch(`${BASE_URL}/api/proposals/${id}`).then((res) =>
-    res.json(),
-  );
+const fetchProposal = async (id: string, accessToken) => {
+  if (!accessToken) {
+    return null;
+  }
+  const proposal = await fetch(`${BASE_URL}/api/proposals/${id}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  }).then((res) => res.json());
   console.log({ proposal });
   return proposal;
 };
 
-const fetchProposalAnalysis = async (id: string) => {
-  const analysis = await fetch(`${BASE_URL}/api/analysis/${id}`).then((res) =>
-    res.json(),
-  );
+const fetchProposalAnalysis = async (id: string, accessToken) => {
+  const analysis = await fetch(`${BASE_URL}/api/analysis/${id}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  }).then((res) => res.json());
   console.log({ analysis });
   return {
     criticals: analysis?.criticals,
@@ -417,18 +425,19 @@ const fetchProposalAnalysis = async (id: string) => {
   };
 };
 
-const proposalQueryOptions = (id: string) =>
+const proposalQueryOptions = (id: string, accessToken) =>
   queryOptions<IProposal>({
     queryKey: ["proposals", id],
-    queryFn: () => fetchProposal(id),
+    queryFn: () => fetchProposal(id, accessToken),
     refetchOnMount: true,
     staleTime: 1000 * 60,
+    enabled: !!accessToken,
   });
 
-const proposalAnalysisOptions = (id: string) =>
+const proposalAnalysisOptions = (id: string, accessToken) =>
   queryOptions<IProposalAnalysis>({
     queryKey: ["proposals", id, "analysis"],
-    queryFn: () => fetchProposalAnalysis(id),
+    queryFn: () => fetchProposalAnalysis(id, accessToken),
     refetchOnMount: false, // Ensure it doesn't refetch automatically on mount
     staleTime: 1000 * 60,
   });
@@ -466,18 +475,19 @@ const ActionsTabContent = ({ actions }) => {
 
 const ProposalPage = () => {
   const { id } = useParams({ from: "/app/proposals/$id" });
+  const [accessToken, setAccessToken] = useState<string>();
   const [isAnalysisTabClicked, setIsAnalysisTabClicked] = useState(false);
   const {
     data: proposal,
     refetch,
     isFetched,
-  } = useQuery(proposalQueryOptions(id));
+  } = useQuery(proposalQueryOptions(id, accessToken));
   const {
     data: analysis,
     refetch: refetchAnalysis,
     isFetching: isAnalysisFetching,
     isFetched: isAnalysisFetched,
-  } = useQuery({ ...proposalAnalysisOptions(id), enabled: false });
+  } = useQuery({ ...proposalAnalysisOptions(id, accessToken), enabled: false });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
@@ -486,7 +496,22 @@ const ProposalPage = () => {
     }
   }, [isAnalysisTabClicked, id]);
 
-  console.log({ id, proposal });
+  useEffect(() => {
+    async function init() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data) {
+        setAccessToken(data.session?.access_token);
+      }
+    }
+
+    init();
+  }, []);
+
   const isActive = isFetched ? new Date(proposal.endsAt) > new Date() : false;
 
   return (

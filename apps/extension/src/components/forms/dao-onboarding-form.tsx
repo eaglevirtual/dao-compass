@@ -1,12 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-
-import React from "react";
 import { useInView } from "react-intersection-observer";
+import { supabase } from "src/core/supabase";
+import { z } from "zod";
 import { toast } from "../../hooks/use-toast";
 import { cn } from "../../lib/tailwind";
 import { Button } from "../primitives/button";
@@ -41,8 +40,15 @@ const FormSchema = z.object({
   customDaoInfo: z.string().optional(),
 });
 
-const fetchDaOs = async ({ pageParam = 1 }) => {
-  const res = await fetch(`/api/daos?page=${pageParam}&pageSize=10`);
+const fetchDaOs = async ({ pageParam = 1, accessToken }) => {
+  if (!accessToken) {
+    return [];
+  }
+  const res = await fetch(`/api/daos?page=${pageParam}&pageSize=10`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
   const data = await res.json();
   return data;
 };
@@ -53,24 +59,42 @@ const DaoOnboardingForm = () => {
   });
   const [isProviderOpen, setProviderOpen] = useState<boolean>(false);
   const [isDaoOpen, setDaoOpen] = useState<boolean>(false);
+  const [accessToken, setAccessToken] = useState<string>();
   const { ref, inView } = useInView();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
       queryKey: ["daos"],
-      queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam }),
+      queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam, accessToken }),
       getNextPageParam: (lastPage, allPages) => {
         const nextPage = allPages.length + 1;
         return lastPage.totalPages >= nextPage ? nextPage : undefined;
       },
       initialPageParam: 1,
+      enabled: !!accessToken,
     });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (inView && hasNextPage) {
       fetchNextPage();
     }
   }, [inView, hasNextPage, fetchNextPage]);
+
+  useEffect(() => {
+    async function init() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data) {
+        setAccessToken(data.session?.access_token);
+      }
+    }
+
+    init();
+  }, []);
 
   const handleSubmit = async (data: z.infer<typeof FormSchema>) => {
     try {

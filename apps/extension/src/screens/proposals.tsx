@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 // TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
@@ -9,6 +9,7 @@ import ReactMarkdown from "../react-markdown.min.js";
 
 import Header from "src/components/header.jsx";
 import { useTheme } from "src/context/theme-context";
+import { supabase } from "src/core/supabase.js";
 import { BASE_URL } from "src/lib/queryClient";
 
 const DaoProposalsHeader = () => {
@@ -175,9 +176,17 @@ const Proposal = ({ proposal }: { proposal: IProposal }) => {
   );
 };
 
-const fetchProposals = async ({ daoId, pageParam = 1 }) => {
+const fetchProposals = async ({ daoId, pageParam = 1, accessToken }) => {
+  if (!accessToken) {
+    return [];
+  }
   const res = await fetch(
     `${BASE_URL}/api/daos/${daoId}/proposals?page=${pageParam}&pageSize=10`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
   );
   const data = await res.json();
   return data;
@@ -236,6 +245,7 @@ export interface IProposalAnalysis {
 
 const AppRootPage = () => {
   const { daoId } = useParams({ from: "/app/daos/$daoId/proposals" });
+  const [accessToken, setAccessToken] = useState<string>();
   const { ref, inView } = useInView();
   const {
     data,
@@ -246,12 +256,14 @@ const AppRootPage = () => {
     isError,
   } = useInfiniteQuery({
     queryKey: ["proposals", daoId],
-    queryFn: ({ pageParam = 1 }) => fetchProposals({ daoId, pageParam }),
+    queryFn: ({ pageParam = 1 }) =>
+      fetchProposals({ daoId, pageParam, accessToken }),
     getNextPageParam: (lastPage, allPages) => {
       const nextPage = allPages.length + 1;
       return lastPage.totalPages >= nextPage ? nextPage : undefined;
     },
     initialPageParam: 1,
+    enabled: !!accessToken,
   });
 
   React.useEffect(() => {
@@ -263,6 +275,28 @@ const AppRootPage = () => {
   if (isError) {
     return <p>Failed to load proposals.</p>;
   }
+
+  useEffect(() => {
+    if (inView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, fetchNextPage]);
+
+  useEffect(() => {
+    async function init() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data) {
+        setAccessToken(data.session?.access_token);
+      }
+    }
+
+    init();
+  }, []);
 
   return (
     <div className="font-montserrat px-4 py-2 flex flex-col dark:bg-black bg-white">

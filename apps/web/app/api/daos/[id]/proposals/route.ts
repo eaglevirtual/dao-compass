@@ -1,3 +1,4 @@
+import { authenticate } from "@/utils/auth";
 import prisma from "@/utils/prisma/client";
 import { NextResponse } from "next/server";
 
@@ -11,6 +12,14 @@ export async function GET(
   const { id } = params;
   if (!id) {
     return NextResponse.json({ error: "Invalid DAO ID" }, { status: 400 });
+  }
+  const authResult = await authenticate();
+
+  if (authResult.error) {
+    return NextResponse.json(
+      { error: authResult.error },
+      { status: authResult.status },
+    );
   }
 
   const { searchParams } = new URL(request.url);

@@ -1,3 +1,4 @@
+import { authenticate } from "@/utils/auth";
 import prisma from "@/utils/prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -17,6 +18,15 @@ export async function GET(
 
   if (!proposalId) {
     return NextResponse.json({ error: "Invalid proposal ID" }, { status: 400 });
+  }
+
+  const authResult = await authenticate();
+
+  if (authResult.error) {
+    return NextResponse.json(
+      { error: authResult.error },
+      { status: authResult.status },
+    );
   }
 
   try {

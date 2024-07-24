@@ -1,3 +1,4 @@
+import { authenticate } from "@/utils/auth";
 import prisma from "@/utils/prisma/client";
 import { NextResponse } from "next/server";
 
@@ -5,6 +6,15 @@ import { NextResponse } from "next/server";
  * Get paginated DAOs from the database
  */
 export async function GET(req: Request) {
+  const authResult = await authenticate();
+
+  if (authResult.error) {
+    return NextResponse.json(
+      { error: authResult.error },
+      { status: authResult.status },
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const page = Number.parseInt(searchParams.get("page") || "1");
   const pageSize = Number.parseInt(searchParams.get("pageSize") || "10");

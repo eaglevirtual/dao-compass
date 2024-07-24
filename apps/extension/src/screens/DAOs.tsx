@@ -1,7 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
-import React from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import Header from "src/components/header";
 import {
@@ -12,6 +13,7 @@ import {
 import { useTheme } from "src/context/theme-context";
 import { BASE_URL } from "src/lib/queryClient";
 
+import { supabase } from "src/core/supabase";
 import { CircleNumber } from "./proposal";
 import type { IProposal } from "./proposals";
 
@@ -31,8 +33,18 @@ interface Idao {
   proposals: IProposal[];
 }
 
-const fetchDaOs = async ({ pageParam = 1 }) => {
-  const res = await fetch(`${BASE_URL}/api/daos?page=${pageParam}&pageSize=10`);
+const fetchDaOs = async ({ pageParam = 1, accessToken }) => {
+  if (!accessToken) {
+    return [];
+  }
+  const res = await fetch(
+    `${BASE_URL}/api/daos?page=${pageParam}&pageSize=10`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  );
   const data = await res.json();
   return data;
 };
@@ -168,6 +180,7 @@ const Proposal = ({ dao }: { dao: Idao }) => {
 
 const DAOsPage = () => {
   const { ref, inView } = useInView();
+  const [accessToken, setAccessToken] = useState<string>();
   const {
     data,
     fetchNextPage,
@@ -177,19 +190,36 @@ const DAOsPage = () => {
     isError,
   } = useInfiniteQuery({
     queryKey: ["daos"],
-    queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam }),
+    queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam, accessToken }),
     getNextPageParam: (lastPage, allPages) => {
       const nextPage = allPages.length + 1;
       return lastPage.totalPages >= nextPage ? nextPage : undefined;
     },
     initialPageParam: 1,
+    enabled: !!accessToken,
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (inView && hasNextPage) {
       fetchNextPage();
     }
   }, [inView, hasNextPage, fetchNextPage]);
+
+  useEffect(() => {
+    async function init() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data) {
+        setAccessToken(data.session?.access_token);
+      }
+    }
+
+    init();
+  }, []);
 
   if (isError) {
     return <p>Failed to load DAOs.</p>;

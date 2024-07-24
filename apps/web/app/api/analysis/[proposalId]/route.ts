@@ -1,3 +1,4 @@
+import { authenticate } from "@/utils/auth";
 import prisma from "@/utils/prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -12,6 +13,16 @@ export async function GET(
   { params }: { params: { proposalId: string } },
 ) {
   const { proposalId } = paramsSchema.parse(params);
+
+  const authResult = await authenticate();
+
+  if (authResult.error) {
+    return NextResponse.json(
+      { error: authResult.error },
+      { status: authResult.status },
+    );
+  }
+
   const proposal = await prisma.proposal.findUnique({
     where: { id: proposalId },
     include: {
