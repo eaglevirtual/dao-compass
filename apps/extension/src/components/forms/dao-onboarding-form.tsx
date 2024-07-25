@@ -107,7 +107,6 @@ const DaoOnboardingForm = () => {
     try {
       // if tally provider, call onboard API
       if (data.provider === "tally") {
-        console.log({ data });
         const res = await fetch(`${BASE_URL}/api/daos/${data.dao}/onboard`, {
           method: "POST",
           headers: {

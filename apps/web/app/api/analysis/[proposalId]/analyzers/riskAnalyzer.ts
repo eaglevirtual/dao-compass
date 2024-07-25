@@ -9,17 +9,16 @@ import {
   ScamType,
   type Warning,
 } from "@/utils/providers/tally/types";
+import {
+  groupActionsBySignature,
+  transformProposalGroupedActions,
+} from "../action-aggregator";
 import type { Proposal } from "../types";
 import {
   checkAddressesForScams,
   checkAddressesForWarnings,
 } from "./addressScreener";
-import {
-  groupActionsBySignature,
-  processFunctionActionsSignatures,
-  transformProposalGroupedActions,
-} from "./parametricAnalyzer";
-
+import { processFunctionActionsSignatures } from "./parametricAnalyzer";
 const shouldPerformExtensiveAnalysis =
   process.env.EXTENSIVE_ANALYSIS === "true";
 

@@ -1,4 +1,5 @@
 import prisma, { ProposalStatus } from "@/utils/prisma/client";
+import type { GroupedActionArgs } from "../action-aggregator";
 import type { Action } from "../types";
 // import FunctionArgumentsModel, { type ArgumentEntry } from "../../db";
 
@@ -68,88 +69,22 @@ type ActionGroup = {
 //   return Array.from(addresses);
 // };
 
-type GroupedActions = { [signature: string]: Action[] };
-// TODO: move action aggregation to a different file
-export function groupActionsBySignature(actions: Action[]): GroupedActions {
-  return actions.reduce((acc: GroupedActions, action: Action) => {
-    const signature = action.functionCall?.functionSignature;
-    if (signature) {
-      if (!acc[signature]) {
-        acc[signature] = [];
-      }
-      acc[signature].push(action);
-    }
-    return acc;
-  }, {});
-}
+function quantile(arr: number[], q: number): number {
+  const sorted = arr.slice().sort((a, b) => a - b);
+  const pos = (sorted.length - 1) * q;
+  const base = Math.floor(pos);
+  const rest = pos - base;
 
-interface ArgEntry {
-  proposalId: string;
-  arg: string | number;
-}
-
-interface GroupedActionArgs {
-  [key: string]: {
-    [index: number]: ArgEntry[];
-  };
-}
-
-export function transformProposalGroupedActions(
-  proposalGroupedActions: GroupedActions,
-): GroupedActionArgs {
-  const groupedActionArgs: GroupedActionArgs = {};
-
-  for (const [funcSig, actions] of Object.entries(proposalGroupedActions)) {
-    groupedActionArgs[funcSig] = {};
-
-    for (const action of actions) {
-      const { proposalId, functionCall } = action;
-      console.log({ proposalId, functionCall });
-
-      if (functionCall?.arguments) {
-        const funcCallArgs = functionCall?.arguments;
-        console.log({ funcCallArgs });
-        // [
-        //    {
-        //      id: 'clyl2y7jx0008v9ye82uvaf0m',
-        //      functionCallId: 'clyl2y7jx0007v9yeedne79eo',
-        //      index: 0,
-        //      value: '"0x7c80435964Bde8071e1D3Df76Da870C2F03b44F2"',
-        //      createdAt: 2024-07-14T04:53:10.461Z,
-        //      updatedAt: 2024-07-14T04:53:10.461Z
-        //    },
-        //    {
-        //      id: 'clyl2y7jx0009v9yeix1jdqzz',
-        //      functionCallId: 'clyl2y7jx0007v9yeedne79eo',
-        //      index: 1,
-        //      value: '30000000000',
-        //      createdAt: 2024-07-14T04:53:10.461Z,
-        //      updatedAt: 2024-07-14T04:53:10.461Z
-        //    }
-        //  ]
-
-        // extract values and index
-        for (let index = 0; index < funcCallArgs.length; index++) {
-          const arg = funcCallArgs?.[index]?.value;
-          if (!groupedActionArgs[funcSig][index]) {
-            groupedActionArgs[funcSig][index] = [];
-          }
-          groupedActionArgs[funcSig][index].push({
-            proposalId,
-            arg,
-          });
-        }
-      }
-    }
+  if (sorted[base + 1] !== undefined) {
+    return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
   }
-
-  return groupedActionArgs;
+  return sorted[base];
 }
 
-export function detectOutliers(
+function detectOutliers(
   data: Array<number | bigint>,
 ): OutlierDetectionResult | undefined {
-  // Check if original data includes BigInt, and map all values to numbers for processing
+  console.log({ outlierDetectiondata: data });
   const usesBigInt = data.some((val) => typeof val === "bigint");
   const numericData = data.map((value) => Number(value));
 
@@ -158,35 +93,60 @@ export function detectOutliers(
     return undefined;
   }
 
-  // Define a helper function to calculate a quantile
-  function quantile(arr: number[], q: number): number {
-    const sorted = arr.slice().sort((a, b) => a - b);
-    const pos = (sorted.length - 1) * q;
-    const base = Math.floor(pos);
-    const rest = pos - base;
+  const lowerPercentile = quantile(numericData, 0.1);
+  const upperPercentile = quantile(numericData, 0.9);
 
-    if (sorted[base + 1] !== undefined) {
-      return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
-    }
-    return sorted[base];
-  }
+  const q1 = quantile(numericData, 0.25);
+  const q3 = quantile(numericData, 0.75);
+  const iqr = q3 - q1;
 
-  // Calculate lower and upper percentiles
-  const lower = quantile(numericData, 0.1); // 10th percentile
-  const upper = quantile(numericData, 0.9); // 90th percentile
-
-  // Identify outliers
-  const outliers = numericData.filter(
-    (value) => value < lower || value > upper,
+  const mean = numericData.reduce((a, b) => a + b, 0) / numericData.length;
+  const stdDev = Math.sqrt(
+    numericData.map((x) => Math.pow(x - mean, 2)).reduce((a, b) => a + b) /
+      numericData.length,
   );
 
-  // Return results with type adjustments if needed
+  const skewness = (3 * (mean - quantile(numericData, 0.5))) / stdDev;
+  const kurtosis =
+    numericData.reduce((acc, x) => acc + Math.pow((x - mean) / stdDev, 4), 0) /
+      numericData.length -
+    3;
+
+  const iqrMultiplier =
+    1.5 + 0.5 * Math.abs(skewness) + 0.1 * Math.abs(kurtosis);
+
+  const lowerIQR = q1 - iqrMultiplier * iqr;
+  const upperIQR = q3 + iqrMultiplier * iqr;
+
+  const lowerZ = mean - 3 * stdDev;
+  const upperZ = mean + 3 * stdDev;
+
+  const lowerBounds = [lowerPercentile, lowerIQR, lowerZ];
+  const upperBounds = [upperPercentile, upperIQR, upperZ];
+
+  // Adjust weights based on performance
+  const weights = [0.2, 0.5, 0.3]; // Adjusted weights
+
+  // Weighted lower and upper bounds
+  const combinedLowerBound = lowerBounds.reduce(
+    (acc, bound, i) => acc + bound * weights[i],
+    0,
+  );
+  const combinedUpperBound = upperBounds.reduce(
+    (acc, bound, i) => acc + bound * weights[i],
+    0,
+  );
+
+  const outliers = numericData.filter(
+    (value) => value < combinedLowerBound || value > combinedUpperBound,
+  );
+
   return {
     outliers: outliers.map((value) =>
       usesBigInt ? BigInt(Math.round(value)) : value,
     ),
-    lower: BigInt(Math.floor(lower)),
-    upper: BigInt(Math.ceil(upper)),
+    lower: BigInt(Math.floor(combinedLowerBound)),
+    upper: BigInt(Math.ceil(combinedUpperBound)),
   };
 }
 
@@ -282,7 +242,6 @@ async function calculateOutlierBoundaries(functionSignature: string) {
   try {
     const functionArguments =
       await getArgumentsByFunctionSignature(functionSignature);
-    console.log({ functionArguments });
 
     if (!functionArguments || Object.keys(functionArguments).length === 0) {
       // Unseen function signature
@@ -295,8 +254,6 @@ async function calculateOutlierBoundaries(functionSignature: string) {
         insufficientValues: true,
       };
     }
-
-    console.log({ functionArguments });
 
     // Iterate through the indices and their respective arguments
     for (const [index, args] of Object.entries(functionArguments)) {
@@ -319,7 +276,9 @@ async function calculateOutlierBoundaries(functionSignature: string) {
       }
 
       const outlierDetectionResult = detectOutliers(numericalArgs);
-      if (!outlierDetectionResult) continue;
+      if (!outlierDetectionResult) {
+        continue;
+      }
 
       percentilesMap[index] = {
         lower: outlierDetectionResult.lower,
@@ -381,16 +340,12 @@ export async function processFunctionActionsSignatures(
       continue; // Skip this function signature
     }
     console.log(`Outlier report for ${functionSignature}:`, percentilesMap);
-    // Outlier report for sendOrRegisterDebt(address,uint256): { '1': { lower: 25160400000n, upper: 281800000000n } }
-
-    console.log({ percentilesMap }); // percentilesMap: { '1': { lower: 25160400000n, upper: 281800000000n } }
+    // Outlier report for sendOrRegisterDebt(address,uint256): { '1': { lower: 25160400000n, upper: 281800000000n }
 
     // Check for outliers and record the parameter index causing them
     for (const argIndex in percentilesMap) {
       const lower = percentilesMap[argIndex].lower;
       const upper = percentilesMap[argIndex].upper;
-
-      console.log({ lower, upper }); // lower: 25160400000n, upper: 281800000000n
 
       const proposalArgValues =
         proposalGroupedActionArgs[functionSignature][Number.parseInt(argIndex)];
@@ -398,6 +353,15 @@ export async function processFunctionActionsSignatures(
       if (proposalArgValues) {
         for (const { arg: argValue } of proposalArgValues) {
           const numericalValue = Number(argValue);
+          console.log("-----");
+          console.log({ numericalValue });
+          console.log({ lower });
+          console.log({ upper });
+          console.log({
+            isOutlier: numericalValue < lower || numericalValue > upper,
+          });
+          // clyqnc4kn002av9x93f6wizrx
+          console.log("-----");
           if (numericalValue < lower || numericalValue > upper) {
             results[functionSignature].outlierArgIndexes.push(argIndex);
             // outlierArgIndexes.push(argIndex);

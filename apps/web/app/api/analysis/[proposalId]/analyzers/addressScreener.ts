@@ -40,7 +40,6 @@ async function isContractVerified(address: Address): Promise<boolean> {
     const apiUrl = `https://api.etherscan.io/api?action=getsourcecode&address=${address}&apikey=${ETHERSCAN_API_KEY}&module=contract`;
     const response = await fetch(apiUrl);
     const data = await response.json();
-    console.log({ data });
 
     if (data.status === "0") {
       throw new Error(`Error occurred: ${data?.result}`);
