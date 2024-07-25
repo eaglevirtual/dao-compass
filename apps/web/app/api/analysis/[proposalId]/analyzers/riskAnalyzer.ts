@@ -2,7 +2,6 @@ import {
   extractAddressesFromActions,
   fetchAddressesFromTransactions,
 } from "@/utils/address";
-import prisma, { ResultType } from "@/utils/prisma/client";
 import {
   type Address,
   type ScamProfile,
@@ -13,12 +12,14 @@ import {
   groupActionsBySignature,
   transformProposalGroupedActions,
 } from "../action-aggregator";
+import { saveAnalysisResults } from "../reporting";
 import type { Proposal } from "../types";
 import {
   checkAddressesForScams,
   checkAddressesForWarnings,
 } from "./addressScreener";
 import { processFunctionActionsSignatures } from "./parametricAnalyzer";
+
 const shouldPerformExtensiveAnalysis =
   process.env.EXTENSIVE_ANALYSIS === "true";
 
@@ -143,46 +144,5 @@ export async function analyzeRisk(proposal: Proposal) {
     }
   }
 
-  const analysisResults = [
-    ...criticals.map((profile) => ({
-      proposalId: proposal.id,
-      resultType: ResultType.CRITICAL,
-      address: profile.address,
-      details: JSON.stringify(profile),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })),
-    ...warnings.map((warning) => ({
-      proposalId: proposal.id,
-      resultType: ResultType.WARNING,
-      address: warning.address,
-      details: JSON.stringify(warning),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })),
-    ...outliers.map((outlier) => ({
-      proposalId: proposal.id,
-      resultType: ResultType.OUTLIER,
-      functionSignature: outlier.functionSignature,
-      argumentIndex: outlier.argumentIndex,
-      arguments: outlier.arguments,
-      details: JSON.stringify({}),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    })),
-  ];
-
-  await prisma.analysisResult.createMany({ data: analysisResults });
-
-  return {
-    criticals: analysisResults.filter(
-      (result) => result.resultType === ResultType.CRITICAL,
-    ),
-    warnings: analysisResults.filter(
-      (result) => result.resultType === ResultType.WARNING,
-    ),
-    outliers: analysisResults.filter(
-      (result) => result.resultType === ResultType.OUTLIER,
-    ),
-  };
+  return await saveAnalysisResults(proposal.id, criticals, warnings, outliers);
 }

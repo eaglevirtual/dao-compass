@@ -1,73 +1,10 @@
 import prisma, { ProposalStatus } from "@/utils/prisma/client";
 import type { GroupedActionArgs } from "../action-aggregator";
-import type { Action } from "../types";
-// import FunctionArgumentsModel, { type ArgumentEntry } from "../../db";
-
 interface OutlierDetectionResult {
   outliers: (number | bigint)[];
   lower: bigint;
   upper: bigint;
-  //   median: bigint;
-  //   q1: bigint;
-  //   q3: bigint;
-  //   iqr: bigint;
-  //   outlierThreshold: bigint;
 }
-
-// interface Action {
-//   proposalId: string;
-//   target: string;
-//   value: string;
-//   functionSignature?: string;
-//   functionName?: string;
-//   trxType: "native" | "contract";
-//   args?: any[];
-// }
-
-type ActionGroup = {
-  [signature: string]: Action[];
-};
-
-// type ArgsByIndex = Record<string, ArgumentEntry[]>;
-
-// export async function groupActionsBySignature(
-//   actions: Action[],
-// ): Promise<ActionGroup> {
-//   const grouped: { [key: string]: Action[] } = {}; // Explicitly define the type
-
-//   const processAction = async (action: Action) => {
-//     console.log({ as: action.functionSignature });
-//     if (action.functionSignature) {
-//       if (!grouped[action.functionSignature]) {
-//         grouped[action.functionSignature] = [];
-//       }
-
-//       grouped[action.functionSignature].push(action);
-//     }
-//   };
-
-//   // Process all actions in parallel with limited concurrency
-//   await pMap(actions, processAction, { concurrency: 5 });
-
-//   return grouped;
-// }
-
-// const extractAddressesFromActions = (actions: Action[]) => {
-//   const addresses = new Set<string>();
-
-//   for (const action of actions) {
-//     if (action.trxType === "contract") {
-//       const args = action.args;
-//       for (const arg of args) {
-//         if (ethers.isAddress(arg)) {
-//           addresses.add(arg);
-//         }
-//       }
-//     }
-//   }
-
-//   return Array.from(addresses);
-// };
 
 function quantile(arr: number[], q: number): number {
   const sorted = arr.slice().sort((a, b) => a - b);
