@@ -407,7 +407,7 @@ const fetchProposal = async (id: string, accessToken) => {
       Authorization: `Bearer ${accessToken}`,
     },
   }).then((res) => res.json());
-  console.log({ proposal });
+
   return proposal;
 };
 
@@ -417,7 +417,7 @@ const fetchProposalAnalysis = async (id: string, accessToken) => {
       Authorization: `Bearer ${accessToken}`,
     },
   }).then((res) => res.json());
-  console.log({ analysis });
+
   return {
     criticals: analysis?.criticals,
     warnings: analysis?.warnings,

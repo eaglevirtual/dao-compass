@@ -194,7 +194,6 @@ async function processProposalsBatch(
   if (!daoInDb) {
     return { error: "Invalid DAO", status: 400 };
   }
-  console.log({ daoInDb });
 
   const { proposals, error, status, nextCursor } =
     await fetchProviderDaoProposals(provider, daoInDb.externalId, cursor);

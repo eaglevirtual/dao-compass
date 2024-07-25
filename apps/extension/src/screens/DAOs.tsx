@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -180,6 +180,7 @@ const Proposal = ({ dao }: { dao: Idao }) => {
 
 const DAOsPage = () => {
   const { ref, inView } = useInView();
+  const location = useLocation();
   const [accessToken, setAccessToken] = useState<string>();
   const {
     data,
@@ -188,6 +189,7 @@ const DAOsPage = () => {
     isFetchingNextPage,
     isLoading,
     isError,
+    refetch,
   } = useInfiniteQuery({
     queryKey: ["daos"],
     queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam, accessToken }),
@@ -221,6 +223,13 @@ const DAOsPage = () => {
 
     init();
   }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (accessToken) {
+      refetch();
+    }
+  }, [location, refetch, accessToken]);
 
   if (isError) {
     return <p>Failed to load DAOs.</p>;

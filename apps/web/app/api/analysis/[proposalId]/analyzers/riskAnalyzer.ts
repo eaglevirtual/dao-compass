@@ -150,12 +150,16 @@ export async function analyzeRisk(proposal: Proposal) {
       resultType: ResultType.CRITICAL,
       address: profile.address,
       details: JSON.stringify(profile),
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })),
     ...warnings.map((warning) => ({
       proposalId: proposal.id,
       resultType: ResultType.WARNING,
       address: warning.address,
       details: JSON.stringify(warning),
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })),
     ...outliers.map((outlier) => ({
       proposalId: proposal.id,
@@ -164,9 +168,22 @@ export async function analyzeRisk(proposal: Proposal) {
       argumentIndex: outlier.argumentIndex,
       arguments: outlier.arguments,
       details: JSON.stringify({}),
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })),
   ];
 
   await prisma.analysisResult.createMany({ data: analysisResults });
-  return { criticals, warnings, outliers };
+
+  return {
+    criticals: analysisResults.filter(
+      (result) => result.resultType === ResultType.CRITICAL,
+    ),
+    warnings: analysisResults.filter(
+      (result) => result.resultType === ResultType.WARNING,
+    ),
+    outliers: analysisResults.filter(
+      (result) => result.resultType === ResultType.OUTLIER,
+    ),
+  };
 }
