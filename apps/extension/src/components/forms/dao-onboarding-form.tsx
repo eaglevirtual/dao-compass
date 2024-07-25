@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useInView } from "react-intersection-observer";
 import { supabase } from "src/core/supabase";
+import { BASE_URL } from "src/lib/queryClient";
 import { z } from "zod";
 import { toast } from "../../hooks/use-toast";
 import { cn } from "../../lib/tailwind";
@@ -41,14 +42,18 @@ const FormSchema = z.object({
 });
 
 const fetchDaOs = async ({ pageParam = 1, accessToken }) => {
+  console.log("fetching all daos");
   if (!accessToken) {
     return [];
   }
-  const res = await fetch(`/api/daos?page=${pageParam}&pageSize=10`, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
+  const res = await fetch(
+    `${BASE_URL}/api/daos?page=${pageParam}&pageSize=10&onboard=true`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
     },
-  });
+  );
   const data = await res.json();
   return data;
 };
@@ -60,11 +65,12 @@ const DaoOnboardingForm = () => {
   const [isProviderOpen, setProviderOpen] = useState<boolean>(false);
   const [isDaoOpen, setDaoOpen] = useState<boolean>(false);
   const [accessToken, setAccessToken] = useState<string>();
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const { ref, inView } = useInView();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      queryKey: ["daos"],
+      queryKey: ["all-daos"],
       queryFn: ({ pageParam = 1 }) => fetchDaOs({ pageParam, accessToken }),
       getNextPageParam: (lastPage, allPages) => {
         const nextPage = allPages.length + 1;
@@ -97,28 +103,54 @@ const DaoOnboardingForm = () => {
   }, []);
 
   const handleSubmit = async (data: z.infer<typeof FormSchema>) => {
+    setIsSubmitted(true);
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          ...data,
-          access_key: process.env.PLASMO_PUBLIC_WEB3_FORMS_ACCESS_KEY,
-        }),
-      });
-
-      const result = await res.json();
-
-      if (res.ok) {
-        toast({
-          title: "Submission Successful",
-          description: "We'll be manually reviewing your submission.",
+      // if tally provider, call onboard API
+      if (data.provider === "tally") {
+        console.log({ data });
+        const res = await fetch(`${BASE_URL}/api/daos/${data.dao}/onboard`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
         });
+
+        const result = await res.json();
+        setIsSubmitted(false);
+        if (res.ok) {
+          toast({
+            title: "Submission Successful",
+            description: "We'll be manually reviewing your submission.",
+          });
+        } else {
+          throw new Error(result.message || "Submission failed");
+        }
       } else {
-        throw new Error(result.message || "Submission failed");
+        // if custom provider, send to web3forms
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            ...data,
+            access_key: process.env.PLASMO_PUBLIC_WEB3_FORMS_ACCESS_KEY,
+          }),
+        });
+
+        const result = await res.json();
+        setIsSubmitted(false);
+        if (res.ok) {
+          toast({
+            title: "Submission Successful",
+            description: "We'll be manually reviewing your submission.",
+          });
+        } else {
+          throw new Error(result.message || "Submission failed");
+        }
       }
     } catch (error) {
       toast({
@@ -218,7 +250,7 @@ const DaoOnboardingForm = () => {
                         {field.value
                           ? data?.pages
                               .flatMap((page) => page.daos)
-                              .find((dao: any) => dao.id === field.value)?.name
+                              .find((dao) => dao.id === field.value)?.name
                           : "Select DAO"}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -232,7 +264,7 @@ const DaoOnboardingForm = () => {
                         <CommandList>
                           {data?.pages
                             .flatMap((page) => page.daos)
-                            .map((dao: any) => (
+                            .map((dao) => (
                               <CommandItem
                                 key={dao.id}
                                 value={dao.name}
@@ -292,7 +324,9 @@ const DaoOnboardingForm = () => {
           />
         )}
 
-        <Button type="submit">Submit</Button>
+        <Button type="submit" disabled={isSubmitted}>
+          Submit
+        </Button>
       </form>
     </Form>
   );

@@ -9,11 +9,12 @@ Table DAO {
   name String [not null]
   proposalsCount Int [not null]
   logo String [not null]
-  platform DAOPlatform [not null]
+  platform DAOPlatform [unique, not null]
   metadata Json [not null, note: 'Additional Platform specific metadata - For tally -> {chainIds: String[], governorIds    String[]}']
   proposals Proposal [not null]
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
+  enabled Boolean [not null, default: false]
 
   indexes {
     (platform, externalId) [unique]

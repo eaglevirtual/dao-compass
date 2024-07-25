@@ -154,12 +154,14 @@ declare module "@tanstack/react-router" {
 
 const IndexPopup = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <Toaster />
-        <RouterProvider router={router} />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <div className="w-[28rem] h-[37rem] px-4 py-2 flex flex-col dark:bg-black bg-white">
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <Toaster />
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </div>
   );
 };
 

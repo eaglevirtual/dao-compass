@@ -197,6 +197,7 @@ const DAOsPage = () => {
     },
     initialPageParam: 1,
     enabled: !!accessToken,
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
@@ -237,8 +238,8 @@ const DAOsPage = () => {
               Select a DAO to explore
             </h3>
           </div>
-          {data?.pages.map((page) =>
-            page.daos.map((dao: Idao) => <Proposal dao={dao} key={dao.id} />),
+          {data?.pages?.map((page) =>
+            page.daos?.map((dao: Idao) => <Proposal dao={dao} key={dao.id} />),
           )}
           <div ref={ref} className="py-4">
             {isFetchingNextPage && <p>Loading more DAOs...</p>}

@@ -18,11 +18,18 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const page = Number.parseInt(searchParams.get("page") || "1");
   const pageSize = Number.parseInt(searchParams.get("pageSize") || "10");
-
+  const onboard = searchParams.get("onboard") === "true";
   const skip = (page - 1) * pageSize;
 
   try {
+    const whereClause = onboard
+      ? {
+          enabled: false,
+        }
+      : { enabled: true };
+
     const daos = await prisma.dAO.findMany({
+      where: whereClause,
       skip,
       take: pageSize,
       include: {
