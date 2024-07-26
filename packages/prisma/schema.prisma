@@ -39,6 +39,7 @@ enum ResultType {
   CRITICAL
   WARNING
   OUTLIER
+  INSUFFICIENT_HISTORY
 }
 
 model DAO {
@@ -48,7 +49,7 @@ model DAO {
   name           String
   proposalsCount Int
   logo           String
-  platform       DAOPlatform @unique
+  platform       DAOPlatform
   metadata       Json /// Additional Platform specific metadata - For tally -> {chainIds: String[], governorIds    String[]}
   proposals      Proposal[]
   createdAt      DateTime    @default(now())

@@ -1,7 +1,11 @@
 // reporting.ts
 
 import prisma, { ResultType } from "@/utils/prisma/client";
-import type { ScamProfile, Warning } from "@/utils/providers/tally/types";
+import type {
+  Address,
+  ScamProfile,
+  Warning,
+} from "@/utils/providers/tally/types";
 
 type Outlier = {
   functionSignature: string;
@@ -14,6 +18,7 @@ export async function saveAnalysisResults(
   criticals: ScamProfile[],
   warnings: Warning[],
   outliers: Outlier[],
+  insufficientTxHistoryAddresses: Address[],
 ) {
   const analysisResults = [
     ...criticals.map((profile) => ({
@@ -38,6 +43,14 @@ export async function saveAnalysisResults(
       functionSignature: outlier.functionSignature,
       argumentIndex: outlier.argumentIndex,
       arguments: outlier.arguments,
+      details: JSON.stringify({}),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })),
+    ...insufficientTxHistoryAddresses.map((address) => ({
+      proposalId,
+      resultType: ResultType.INSUFFICIENT_HISTORY,
+      address,
       details: JSON.stringify({}),
       createdAt: new Date(),
       updatedAt: new Date(),

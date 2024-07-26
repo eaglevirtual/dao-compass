@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "db:generate": "prisma generate",
+    "db:push:force": "prisma db push --skip-generate --accept-data-loss",
     "db:push": "prisma db push --skip-generate",
     "db:studio": "prisma studio",
     "db:migrate": "prisma migrate dev",

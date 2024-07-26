@@ -57,8 +57,16 @@ export async function GET(
     const outliers = storedResults.filter(
       (result) => result.resultType === "OUTLIER",
     );
+    const insufficientTxHistoryAddresses = storedResults.filter(
+      (result) => result.resultType === "INSUFFICIENT_HISTORY",
+    );
 
-    return NextResponse.json({ criticals, warnings, outliers });
+    return NextResponse.json({
+      criticals,
+      warnings,
+      outliers,
+      insufficientTxHistoryAddresses,
+    });
   }
 
   const report = await analyzeRisk(proposal);

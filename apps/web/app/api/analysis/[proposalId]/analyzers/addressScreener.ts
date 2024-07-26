@@ -28,6 +28,15 @@ if (!ETHERSCAN_API_KEY) {
   throw new Error("ETHERSCAN_API_KEY is required.");
 }
 
+export async function checkTransactionHistory(
+  address: Address,
+): Promise<boolean> {
+  const rpc = `https://eth-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`;
+  const provider = new ethers.JsonRpcProvider(rpc);
+  const txCount = await provider.getTransactionCount(address);
+  return txCount > 5;
+}
+
 async function isContract(address: Address): Promise<boolean> {
   const rpc = `https://eth-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`;
   const provider = new ethers.JsonRpcProvider(rpc);

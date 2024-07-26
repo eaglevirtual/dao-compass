@@ -17,6 +17,7 @@ import type { Proposal } from "../types";
 import {
   checkAddressesForScams,
   checkAddressesForWarnings,
+  checkTransactionHistory,
 } from "./addressScreener";
 import { processFunctionActionsSignatures } from "./parametricAnalyzer";
 
@@ -33,8 +34,17 @@ export async function analyzeRisk(proposal: Proposal) {
   const criticals: ScamProfile[] = [];
   const warnings: Warning[] = [];
   const outliers: Outlier[] = [];
+  const insufficientTxHistoryAddresses: Address[] = [];
 
   const proposerAddresses = [proposal.proposerAddress];
+
+  // Check proposer address
+  const proposerHasEnoughHistory = await checkTransactionHistory(
+    proposal.proposerAddress as Address,
+  );
+  if (proposerHasEnoughHistory) {
+    insufficientTxHistoryAddresses.push(proposal.proposerAddress as Address);
+  }
 
   if (shouldPerformExtensiveAnalysis) {
     const addressesOnProposerAddress = await fetchAddressesFromTransactions(
@@ -50,10 +60,19 @@ export async function analyzeRisk(proposal: Proposal) {
   if (detectedCriticalsOnProposer) {
     criticals.push(...detectedCriticalsOnProposer);
   }
+  // Noundry: Add Sand Castle Head
 
   const executableTargets: string[] = proposal.actions.map(
     (action) => action.target,
   );
+
+  for (const target of executableTargets) {
+    const hasEnoughHistory = await checkTransactionHistory(target as Address);
+    if (!hasEnoughHistory) {
+      insufficientTxHistoryAddresses.push(target as Address);
+    }
+  }
+
   if (shouldPerformExtensiveAnalysis) {
     for (const target of executableTargets) {
       const addressesOnTarget = await fetchAddressesFromTransactions(
@@ -73,6 +92,11 @@ export async function analyzeRisk(proposal: Proposal) {
     proposal.actions,
   );
   for (const address of addressesOnActionsCalldata) {
+    const hasEnoughHistory = await checkTransactionHistory(address as Address);
+    if (!hasEnoughHistory) {
+      insufficientTxHistoryAddresses.push(address as Address);
+      continue;
+    }
     const detectedCriticalOnAddress = await checkAddressesForScams(
       [address as Address],
       ScamType.Calldata,
@@ -144,5 +168,11 @@ export async function analyzeRisk(proposal: Proposal) {
     }
   }
 
-  return await saveAnalysisResults(proposal.id, criticals, warnings, outliers);
+  return await saveAnalysisResults(
+    proposal.id,
+    criticals,
+    warnings,
+    outliers,
+    insufficientTxHistoryAddresses,
+  );
 }

@@ -237,10 +237,22 @@ export interface IFunctionArgument {
   updatedAt: string;
 }
 
+export interface AnalysisResult {
+  id: string;
+  proposalId: string;
+  resultType: string;
+  address?: string;
+  functionSignature?: string;
+  argumentIndex?: number;
+  arguments?: string[];
+  details?: string;
+}
+
 export interface IProposalAnalysis {
-  criticals: string[];
-  warnings: string[];
-  outliers: string[];
+  criticals: AnalysisResult[];
+  warnings: AnalysisResult[];
+  outliers: AnalysisResult[];
+  insufficientTxHistoryAddresses: AnalysisResult[];
 }
 
 const AppRootPage = () => {

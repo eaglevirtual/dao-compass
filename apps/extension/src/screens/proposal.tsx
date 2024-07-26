@@ -239,7 +239,7 @@ const AnalysisTabContent = ({
 
   const renderDetails = (details) => {
     const filteredDetails = filterRiskDetails(details);
-    if (!filteredDetails || Object.keys(filteredDetails).length === 0) {
+    if (!filteredDetails || Object.keys(filteredDetails)?.length === 0) {
       return null;
     }
     return (
@@ -252,7 +252,7 @@ const AnalysisTabContent = ({
 
   const renderSecurityOverview = (overview) => {
     const filteredOverview = filterRiskDetails(overview);
-    if (!filteredOverview || Object.keys(filteredOverview).length === 0) {
+    if (!filteredOverview || Object.keys(filteredOverview)?.length === 0) {
       return null;
     }
     return (
@@ -290,7 +290,7 @@ const AnalysisTabContent = ({
 
   const renderSection = (title, data, icon) => (
     <div className="mb-4 p-4 border rounded-md">
-      {data.length > 0 ? (
+      {data?.length > 0 ? (
         <>
           <div className="flex items-center mb-2">
             {icon}
@@ -319,7 +319,10 @@ const AnalysisTabContent = ({
                     ? itemDetails &&
                       (itemDetails.metamorphicAnalysis ||
                         itemDetails.addressSecurityOverview)
-                    : true;
+                    : // biome-ignore lint/complexity/noUselessTernary: <explanation>
+                      item.resultType === "INSUFFICIENT_HISTORY"
+                      ? true
+                      : true;
 
               if (!hasSignificantDetails) {
                 return null;
@@ -392,6 +395,11 @@ const AnalysisTabContent = ({
         analysis.outliers,
         <ChevronUp size={18} color="blue" />,
       )}
+      {renderSection(
+        "Addresses with Insufficient Transaction History",
+        analysis.insufficientTxHistoryAddresses,
+        <ChevronUp size={18} color="gray" />,
+      )}
     </>
   );
 };
@@ -422,6 +430,7 @@ const fetchProposalAnalysis = async (id: string, accessToken) => {
     criticals: analysis?.criticals,
     warnings: analysis?.warnings,
     outliers: analysis?.outliers,
+    insufficientTxHistoryAddresses: analysis?.insufficientTxHistoryAddresses,
   };
 };
 

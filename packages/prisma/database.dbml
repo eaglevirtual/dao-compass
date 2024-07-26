@@ -9,7 +9,7 @@ Table DAO {
   name String [not null]
   proposalsCount Int [not null]
   logo String [not null]
-  platform DAOPlatform [unique, not null]
+  platform DAOPlatform [not null]
   metadata Json [not null, note: 'Additional Platform specific metadata - For tally -> {chainIds: String[], governorIds    String[]}']
   proposals Proposal [not null]
   createdAt DateTime [default: `now()`, not null]
@@ -121,6 +121,7 @@ Enum ResultType {
   CRITICAL
   WARNING
   OUTLIER
+  INSUFFICIENT_HISTORY
 }
 
 Ref: Proposal.daoId > DAO.id
