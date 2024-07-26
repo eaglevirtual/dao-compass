@@ -11,8 +11,10 @@ import Header from "src/components/header.jsx";
 // TODO: Until https://github.com/PlasmoHQ/plasmo/issues/774 is resolved - https://unpkg.com/react-markdown@8.0.7/react-markdown.min.js
 import ReactMarkdown from "../react-markdown.min.js";
 
-import { Badge } from "src/components/primitives/badge.jsx";
+import { Badge } from "src/components/primitives/badge";
+import { Label } from "src/components/primitives/label";
 import { Skeleton } from "src/components/primitives/skeleton";
+import { Switch } from "src/components/primitives/switch.jsx";
 import {
   Tabs,
   TabsContent,
@@ -181,6 +183,7 @@ const AnalysisTabContent = ({
   analysis,
   isLoading,
 }: { analysis: IProposalAnalysis; isLoading: boolean }) => {
+  const [extendedAnalysis, setExtendedAnalysis] = useState(false);
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -324,7 +327,7 @@ const AnalysisTabContent = ({
                       ? true
                       : true;
 
-              if (!hasSignificantDetails) {
+              if (!extendedAnalysis && !hasSignificantDetails) {
                 return null;
               }
 
@@ -341,11 +344,12 @@ const AnalysisTabContent = ({
                       {item.functionSignature}
                     </p>
                   )}
-                  {item.argumentIndex !== null && (
-                    <p>
-                      <strong>Argument Index:</strong> {item.argumentIndex}
-                    </p>
-                  )}
+                  {item.resultType !== "INSUFFICIENT_HISTORY" &&
+                    item.argumentIndex !== null && (
+                      <p>
+                        <strong>Argument Index:</strong> {item.argumentIndex}
+                      </p>
+                    )}
                   {item.arguments && item.arguments.length > 0 && (
                     <p>
                       <strong>Arguments:</strong> {item.arguments.join(", ")}
@@ -380,6 +384,14 @@ const AnalysisTabContent = ({
 
   return (
     <>
+      <div className="flex items-center space-x-2 mb-2">
+        <Switch
+          id="detailed-mode"
+          checked={extendedAnalysis}
+          onCheckedChange={(checked) => setExtendedAnalysis(checked)}
+        />
+        <Label htmlFor="detailed-mode">Detailed Mode</Label>
+      </div>
       {renderSection(
         "Critical",
         analysis.criticals,
@@ -521,7 +533,11 @@ const ProposalPage = () => {
     init();
   }, []);
 
-  const isActive = isFetched ? new Date(proposal.endsAt) > new Date() : false;
+  if (!proposal) {
+    return null;
+  }
+
+  const isActive = isFetched ? new Date(proposal?.endsAt) > new Date() : false;
 
   return (
     <div className="font-montserrat  px-4 py-2 flex flex-col dark:bg-black bg-white">

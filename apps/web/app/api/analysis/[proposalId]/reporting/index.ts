@@ -69,5 +69,8 @@ export async function saveAnalysisResults(
     outliers: analysisResults.filter(
       (result) => result.resultType === ResultType.OUTLIER,
     ),
+    insufficientTxHistoryAddresses: analysisResults.filter(
+      (result) => result.resultType === ResultType.INSUFFICIENT_HISTORY,
+    ),
   };
 }

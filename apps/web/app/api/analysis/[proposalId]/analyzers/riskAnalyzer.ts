@@ -42,7 +42,7 @@ export async function analyzeRisk(proposal: Proposal) {
   const proposerHasEnoughHistory = await checkTransactionHistory(
     proposal.proposerAddress as Address,
   );
-  if (proposerHasEnoughHistory) {
+  if (!proposerHasEnoughHistory) {
     insufficientTxHistoryAddresses.push(proposal.proposerAddress as Address);
   }
 
@@ -60,7 +60,6 @@ export async function analyzeRisk(proposal: Proposal) {
   if (detectedCriticalsOnProposer) {
     criticals.push(...detectedCriticalsOnProposer);
   }
-  // Noundry: Add Sand Castle Head
 
   const executableTargets: string[] = proposal.actions.map(
     (action) => action.target,
