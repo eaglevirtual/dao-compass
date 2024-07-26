@@ -8,21 +8,7 @@ const paramsSchema = z.object({
   proposalId: z.string(),
 });
 
-export async function GET(
-  request: Request,
-  { params }: { params: { proposalId: string } },
-) {
-  const { proposalId } = paramsSchema.parse(params);
-
-  const authResult = await authenticate();
-
-  if (authResult.error) {
-    return NextResponse.json(
-      { error: authResult.error },
-      { status: authResult.status },
-    );
-  }
-
+const getProposal = async (proposalId: string) => {
   const proposal = await prisma.proposal.findUnique({
     where: { id: proposalId },
     include: {
@@ -38,6 +24,26 @@ export async function GET(
       },
     },
   });
+
+  return proposal;
+};
+
+export async function GET(
+  request: Request,
+  { params }: { params: { proposalId: string } },
+) {
+  const { proposalId } = paramsSchema.parse(params);
+
+  const authResult = await authenticate();
+
+  if (authResult.error) {
+    return NextResponse.json(
+      { error: authResult.error },
+      { status: authResult.status },
+    );
+  }
+
+  const proposal = await getProposal(proposalId);
 
   if (!proposal?.proposerAddress) {
     return NextResponse.json({ error: "Proposal not found" }, { status: 404 });
